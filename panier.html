@@ -1,0 +1,600 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TITICEN | Mon Panier</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --navy:      #001a3d;
+            --navy-deep: #000f26;
+            --orange:    #ff7300;
+            --orange-lt: #ff8f2a;
+            --white:     #ffffff;
+            --off-white: #f7f6f3;
+            --muted:     #8a94a6;
+            --border:    rgba(255,255,255,0.08);
+            --border-l:  rgba(0,0,0,0.07);
+            --font-display: 'Syne', sans-serif;
+            --font-body:    'DM Sans', sans-serif;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-body); background: var(--off-white); color: var(--navy); overflow-x: hidden; }
+        a { text-decoration: none; transition: color .25s, opacity .25s; }
+        img { display: block; max-width: 100%; }
+
+        /* TOP BAR */
+        .topbar { background: var(--navy-deep); border-bottom: 1px solid var(--border); padding: 0 5vw; height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: .8rem; }
+        .topbar-contact { display: flex; gap: 24px; color: var(--muted); }
+        .topbar-contact a { color: var(--muted); }
+        .topbar-contact a:hover { color: var(--white); }
+        .topbar-contact i { color: var(--orange); margin-right: 5px; }
+        .chip-entreprise { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,115,0,.12); border: 1px solid rgba(255,115,0,.28); color: var(--orange); font-size: .75rem; font-weight: 700; letter-spacing: .04em; padding: 5px 14px; border-radius: 20px; transition: background .2s; }
+        .chip-entreprise:hover { background: rgba(255,115,0,.22); color: var(--orange); }
+        .chip-entreprise i { font-size: .7rem; }
+
+        /* HEADER */
+        header { position: sticky; top: 0; z-index: 900; background: var(--white); height: 76px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 0 rgba(0,0,0,.07), 0 4px 24px rgba(0,0,0,.06); }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .burger { width: 40px; height: 40px; border-radius: 8px; background: var(--navy); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s; }
+        .burger:hover { background: var(--orange); }
+        .burger i { color: var(--white); font-size: 1.1rem; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand img { height: 48px; width: auto; }
+        .brand-name { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--navy); letter-spacing: -.02em; }
+        .brand-name span { color: var(--orange); }
+        nav { display: flex; align-items: center; gap: 4px; }
+        .nav-link { color: var(--navy); font-weight: 500; font-size: .95rem; padding: 8px 14px; border-radius: 6px; transition: background .2s, color .2s; }
+        .nav-link:hover { background: var(--off-white); color: var(--orange); }
+        .btn-nav-login { color: var(--navy); font-weight: 500; font-size: .9rem; padding: 8px 16px; border-radius: 6px; border: 1px solid rgba(0,26,61,.15); transition: border-color .2s, background .2s; }
+        .btn-nav-login:hover { background: var(--off-white); color: var(--navy); }
+        .btn-nav-signup { background: var(--navy); color: var(--white); font-weight: 600; font-size: .9rem; padding: 8px 18px; border-radius: 6px; transition: background .2s; }
+        .btn-nav-signup:hover { background: var(--orange); color: var(--white); }
+        .cart-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--orange); border: none; color: var(--white); font-weight: 600; font-size: .9rem; padding: 8px 16px; border-radius: 6px; transition: background .2s; }
+        .cart-btn:hover { background: var(--orange-lt); color: var(--white); }
+        .cart-count { background: var(--white); color: var(--orange); font-size: .7rem; font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+        /* SIDE PANEL */
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1800; backdrop-filter: blur(2px); }
+        .side-panel { position: fixed; top: 0; left: 0; height: 100%; width: 0; max-width: 320px; background: var(--navy-deep); z-index: 2000; overflow-x: hidden; transition: width .35s cubic-bezier(.4,0,.2,1); border-right: 1px solid var(--border); }
+        .side-inner { width: 320px; padding: 24px; opacity: 0; transform: translateX(-12px); transition: opacity .25s .1s, transform .25s .1s; }
+        .side-panel.open .side-inner { opacity: 1; transform: translateX(0); }
+        .side-close { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+        .side-brand { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; color: var(--white); }
+        .side-brand span { color: var(--orange); }
+        .close-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: rgba(255,255,255,.07); color: var(--white); cursor: pointer; transition: background .2s; }
+        .close-btn:hover { background: rgba(255,255,255,.15); }
+        .side-section-label { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; margin-top: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        .side-section-label:first-of-type { margin-top: 0; }
+        .side-link { display: flex; align-items: center; gap: 10px; padding: 10px 8px; color: rgba(255,255,255,.75); font-size: .93rem; border-radius: 6px; transition: background .2s, color .2s; }
+        .side-link i { width: 16px; color: var(--muted); font-size: .9rem; }
+        .side-link:hover { background: rgba(255,255,255,.07); color: var(--white); }
+        .side-link:hover i { color: var(--orange); }
+        .side-link.highlight { color: var(--orange); font-weight: 600; }
+        .side-link.highlight i { color: var(--orange); }
+
+        /* BREADCRUMB */
+        .breadcrumb { padding: 16px 5vw; background: var(--white); border-bottom: 1px solid var(--border-l); display: flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); }
+        .breadcrumb a { color: var(--muted); }
+        .breadcrumb a:hover { color: var(--orange); }
+        .breadcrumb i { font-size: .65rem; }
+        .breadcrumb .current { color: var(--navy); font-weight: 500; }
+
+        /* LAYOUT PANIER */
+        .cart-layout {
+            max-width: 1200px;
+            margin: 48px auto;
+            padding: 0 5vw;
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* COLONNE GAUCHE — ITEMS */
+        .cart-main { }
+
+        .cart-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .cart-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--navy);
+            letter-spacing: -.02em;
+        }
+        .cart-title span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--muted);
+            margin-left: 8px;
+        }
+        .btn-clear {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #c0392b;
+            font-size: .82rem;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(192,57,43,.2);
+            transition: background .2s, border-color .2s;
+        }
+        .btn-clear:hover { background: #fdf0f0; border-color: rgba(192,57,43,.4); color: #c0392b; }
+
+        /* ITEM CARTE */
+        .cart-items { display: flex; flex-direction: column; gap: 12px; }
+
+        .cart-item {
+            background: var(--white);
+            border-radius: 14px;
+            border: 1px solid var(--border-l);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: box-shadow .2s;
+        }
+        .cart-item:hover { box-shadow: 0 4px 20px rgba(0,0,0,.07); }
+
+        .item-img {
+            width: 72px;
+            height: 72px;
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: var(--off-white);
+            border: 1px solid var(--border-l);
+        }
+        .item-img img { width: 100%; height: 100%; object-fit: cover; }
+        .item-img-placeholder {
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            color: #ccc;
+        }
+        .item-img-placeholder i { font-size: 1.4rem; }
+
+        .item-info { flex: 1; min-width: 0; }
+        .item-name {
+            font-family: var(--font-display);
+            font-size: .98rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .item-unit-price { font-size: .82rem; color: var(--muted); font-weight: 300; }
+
+        .item-qty {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--off-white);
+            border: 1px solid var(--border-l);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-family: var(--font-display);
+            font-size: .88rem;
+            font-weight: 700;
+            color: var(--navy);
+            flex-shrink: 0;
+        }
+        .item-qty i { font-size: .7rem; color: var(--muted); }
+
+        .item-subtotal {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--orange);
+            flex-shrink: 0;
+            min-width: 90px;
+            text-align: right;
+        }
+        .item-subtotal small { font-size: .65rem; font-weight: 400; color: var(--muted); }
+
+        /* COLONNE DROITE — RÉCAP */
+        .cart-summary {
+            background: var(--white);
+            border-radius: 16px;
+            border: 1px solid var(--border-l);
+            padding: 28px 24px;
+            position: sticky;
+            top: 104px;
+        }
+        .summary-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-l);
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: .9rem;
+            color: #5a6478;
+            margin-bottom: 12px;
+        }
+        .summary-line.total {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--navy);
+            padding-top: 16px;
+            margin-top: 8px;
+            border-top: 1px solid var(--border-l);
+            margin-bottom: 0;
+        }
+        .summary-line.total span:last-child { color: var(--orange); }
+
+        .btn-checkout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--orange);
+            color: var(--white);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 20px;
+            transition: background .2s, transform .2s, box-shadow .2s;
+            width: 100%;
+        }
+        .btn-checkout:hover { background: var(--orange-lt); color: var(--white); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,115,0,.3); }
+
+        .btn-continue {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--navy);
+            font-weight: 500;
+            font-size: .88rem;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-l);
+            margin-top: 10px;
+            transition: background .2s, border-color .2s;
+        }
+        .btn-continue:hover { background: var(--off-white); border-color: rgba(0,26,61,.2); color: var(--navy); }
+
+        /* garanties récap */
+        .summary-guarantees {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-l);
+        }
+        .sg-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .78rem;
+            color: var(--muted);
+        }
+        .sg-item i { color: var(--orange); font-size: .8rem; width: 14px; }
+
+        /* PANIER VIDE */
+        .empty-cart {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            background: var(--white);
+            border-radius: 20px;
+            border: 1px solid var(--border-l);
+        }
+        .empty-cart-icon {
+            width: 88px; height: 88px;
+            background: var(--off-white);
+            border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 28px;
+        }
+        .empty-cart-icon i { font-size: 2.2rem; color: var(--muted); }
+        .empty-cart h2 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+        .empty-cart p { font-size: .95rem; color: var(--muted); margin-bottom: 32px; font-weight: 300; }
+        .btn-shop { display: inline-flex; align-items: center; gap: 8px; background: var(--navy); color: var(--white); font-family: var(--font-display); font-weight: 700; font-size: .95rem; padding: 14px 28px; border-radius: 8px; transition: background .2s; }
+        .btn-shop:hover { background: var(--orange); color: var(--white); }
+
+        /* FOOTER */
+        footer { background: var(--navy-deep); padding: 80px 5vw 0; border-top: 1px solid var(--border); color: var(--white); margin-top: 60px; }
+        .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 48px; padding-bottom: 60px; }
+        .footer-brand-name { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--white); margin-bottom: 14px; }
+        .footer-brand-name span { color: var(--orange); }
+        .footer-tagline { color: var(--muted); font-size: .9rem; line-height: 1.7; font-weight: 300; margin-bottom: 24px; }
+        .social-row { display: flex; gap: 10px; }
+        .social-btn { width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,.06); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .9rem; transition: background .2s, color .2s, transform .2s; }
+        .social-btn:hover { background: var(--orange); color: var(--white); transform: translateY(-2px); }
+        .footer-col-title { font-family: var(--font-display); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 10px; }
+        .footer-links a { color: rgba(255,255,255,.5); font-size: .9rem; font-weight: 300; transition: color .2s, padding-left .2s; }
+        .footer-links a:hover { color: var(--white); padding-left: 4px; }
+        .footer-contact-item { display: flex; align-items: flex-start; gap: 10px; color: rgba(255,255,255,.5); font-size: .9rem; font-weight: 300; margin-bottom: 12px; }
+        .footer-contact-item i { color: var(--orange); margin-top: 2px; width: 14px; flex-shrink: 0; }
+        .footer-bottom { border-top: 1px solid var(--border); padding: 20px 0; display: flex; align-items: center; justify-content: space-between; font-size: .8rem; color: var(--muted); flex-wrap: wrap; gap: 10px; }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) { .cart-layout { grid-template-columns: 1fr; } .cart-summary { position: static; } .footer-grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 768px) { .topbar-contact { display: none; } nav { display: none; } .footer-grid { grid-template-columns: 1fr; } .chip-entreprise span { display: none; } .item-subtotal { min-width: 70px; } }
+        @media (max-width: 480px) { .cart-item { flex-wrap: wrap; } .item-qty { order: 3; } .item-subtotal { order: 4; } }
+    </style>
+</head>
+<body>
+
+    <!-- SIDE PANEL -->
+    <div id="overlay" class="overlay" onclick="closeNav()"></div>
+    <div id="sidePanel" class="side-panel">
+        <div class="side-inner">
+            <div class="side-close">
+                <div class="side-brand">TITI<span>CEN</span></div>
+                <div class="close-btn" onclick="closeNav()"><i class="fas fa-times"></i></div>
+            </div>
+            <div class="side-section-label">Compte visiteur</div>
+            {% if user.is_authenticated %}
+                {% if is_entreprise %}
+                    <a href="{% url 'tableau_bord' %}" class="side-link"><i class="fas fa-store"></i> Mon tableau de bord</a>
+                {% else %}
+                    <a href="{% url 'tableau_bord_visiteur' %}" class="side-link"><i class="fas fa-user-circle"></i> Mon espace</a>
+                {% endif %}
+                <a href="{% url 'deconnexion_visiteur' %}" class="side-link"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+            {% else %}
+                <a href="{% url 'connexion_visiteur' %}" class="side-link"><i class="fas fa-sign-in-alt"></i> Se connecter</a>
+                <a href="{% url 'inscription_visiteur' %}" class="side-link"><i class="fas fa-user-plus"></i> S'inscrire</a>
+            {% endif %}
+            <a href="{% url 'inscription' %}" class="side-link highlight"><i class="fas fa-store"></i> Créer votre boutique</a>
+            <div class="side-section-label">Catégories</div>
+            <a href="{% url 'produits_par_cat' 'AGRO' %}" class="side-link"><i class="fas fa-seedling"></i> Agroalimentaire</a>
+            <a href="{% url 'produits_par_cat' 'ELECTRONIQUE' %}" class="side-link"><i class="fas fa-microchip"></i> Électronique</a>
+            <a href="{% url 'produits_par_cat' 'ELEC' %}" class="side-link"><i class="fas fa-plug"></i> Électroménager</a>
+            <a href="{% url 'produits_par_cat' 'COSM' %}" class="side-link"><i class="fas fa-spa"></i> Cosmétiques &amp; beauté</a>
+            <div class="side-section-label">Navigation</div>
+            <a href="{% url 'marketplace' %}" class="side-link"><i class="fas fa-shopping-bag"></i> Marketplace</a>
+            <a href="{% url 'service' %}" class="side-link"><i class="fas fa-concierge-bell"></i> Services</a>
+            <a href="{% url 'a_propos' %}" class="side-link"><i class="fas fa-info-circle"></i> À propos</a>
+        </div>
+    </div>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="topbar-contact">
+            <a href="tel:+213562846629"><i class="fas fa-phone"></i>+213 562 84 66 29</a>
+            <a href="mailto:titicen1808@gmail.com"><i class="fas fa-envelope"></i>titicen1808@gmail.com</a>
+        </div>
+        <a href="{% url 'auth_choix' %}" class="chip-entreprise">
+            <i class="fas fa-store"></i>
+            <span>Vous êtes une entreprise ?</span>
+            <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-left">
+            <div class="burger" onclick="openNav()"><i class="fas fa-bars"></i></div>
+            <a href="{% url 'home' %}" class="brand">
+                <img src="{% static 'images/logo.png' %}" alt="Logo TITICEN">
+                <span class="brand-name">TITI<span>CEN</span></span>
+            </a>
+        </div>
+        <nav>
+            <a href="{% url 'home' %}" class="nav-link">Accueil</a>
+            <a href="{% url 'marketplace' %}" class="nav-link">Marketplace</a>
+            <a href="{% url 'service' %}" class="nav-link">Services</a>
+            <a href="{% url 'a_propos' %}" class="nav-link">À propos</a>
+        </nav>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <a href="{% url 'voir_panier' %}" class="cart-btn">
+                <i class="fas fa-shopping-cart"></i> Panier
+                {% with nb=request.session.panier.values|length %}
+                    {% if nb > 0 %}<span class="cart-count">{{ nb }}</span>{% endif %}
+                {% endwith %}
+            </a>
+            {% if user.is_authenticated %}
+                {% if is_entreprise %}
+                    <a href="{% url 'tableau_bord' %}" class="btn-nav-login"><i class="fas fa-store" style="margin-right:5px;font-size:.8rem;"></i>Mon tableau de bord</a>
+                {% else %}
+                    <a href="{% url 'tableau_bord_visiteur' %}" class="btn-nav-login"><i class="fas fa-user" style="margin-right:5px;font-size:.8rem;"></i>Mon espace</a>
+                {% endif %}
+                <a href="{% url 'deconnexion_visiteur' %}" class="btn-nav-login">Déconnexion</a>
+            {% else %}
+                <a href="{% url 'connexion_visiteur' %}" class="btn-nav-login">Connexion</a>
+                <a href="{% url 'auth_choix' %}" class="btn-nav-signup">S'inscrire</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb">
+        <a href="{% url 'home' %}">Accueil</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="{% url 'marketplace' %}">Marketplace</a>
+        <i class="fas fa-chevron-right"></i>
+        <span class="current">Mon panier</span>
+    </div>
+
+    <!-- CONTENU PANIER -->
+    <div class="cart-layout">
+
+        {% if panier_items %}
+
+        <!-- ITEMS -->
+        <div class="cart-main">
+            <div class="cart-header-row">
+                <div class="cart-title">
+                    Mon panier
+                    <span>({{ panier_items|length }} article{{ panier_items|length|pluralize }})</span>
+                </div>
+                <a href="{% url 'vider_panier' %}" class="btn-clear">
+                    <i class="fas fa-trash-alt"></i> Vider le panier
+                </a>
+            </div>
+
+            <div class="cart-items">
+                {% for item in panier_items %}
+                <div class="cart-item">
+                    <div class="item-img">
+                        {% if item.produit.image %}
+                            <img src="{{ item.produit.image.url }}" alt="{{ item.produit.nom }}">
+                        {% else %}
+                            <div class="item-img-placeholder"><i class="fas fa-image"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="item-info">
+                        <div class="item-name">{{ item.produit.nom }}</div>
+                        <div class="item-unit-price">{{ item.produit.prix }} DZD / unité</div>
+                    </div>
+                    <div class="item-qty">
+                        <i class="fas fa-times"></i> {{ item.quantite }}
+                    </div>
+                    <div class="item-subtotal">
+                        {{ item.sous_total }}<small> DZD</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- CONTINUER LES ACHATS -->
+            <div style="margin-top:20px;">
+                <a href="{% url 'marketplace' %}" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.85rem;font-weight:500;transition:color .2s;">
+                    <i class="fas fa-arrow-left"></i> Continuer mes achats
+                </a>
+            </div>
+        </div>
+
+        <!-- RÉCAPITULATIF -->
+        <div class="cart-summary">
+            <div class="summary-title">Récapitulatif</div>
+
+            <div class="summary-line">
+                <span>Sous-total ({{ panier_items|length }} article{{ panier_items|length|pluralize }})</span>
+                <span>{{ total }} DZD</span>
+            </div>
+            <div class="summary-line">
+                <span>Livraison</span>
+                <span style="color:#1e8449;font-weight:500;">À convenir</span>
+            </div>
+
+            <div class="summary-line total">
+                <span>Total</span>
+                <span>{{ total }} DZD</span>
+            </div>
+
+            <a href="{% url 'valider_panier' %}" class="btn-checkout">
+                <i class="fas fa-lock"></i> Commander — {{ total }} DZD
+            </a>
+
+            <a href="{% url 'marketplace' %}" class="btn-continue">
+                <i class="fas fa-arrow-left"></i> Continuer mes achats
+            </a>
+
+            <div class="summary-guarantees">
+                <div class="sg-item"><i class="fas fa-shield-alt"></i> Vendeurs vérifiés TITICEN</div>
+                <div class="sg-item"><i class="fas fa-globe-africa"></i> Livraison vers toute l'Afrique</div>
+                <div class="sg-item"><i class="fas fa-headset"></i> Support disponible</div>
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- PANIER VIDE -->
+        <div class="empty-cart">
+            <div class="empty-cart-icon"><i class="fas fa-shopping-cart"></i></div>
+            <h2>Votre panier est vide</h2>
+            <p>Vous n'avez encore rien ajouté à votre panier.<br>Découvrez nos produits algériens disponibles.</p>
+            <a href="{% url 'marketplace' %}" class="btn-shop">
+                <i class="fas fa-shopping-bag"></i> Explorer la marketplace
+            </a>
+        </div>
+
+        {% endif %}
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand-name">TITI<span>CEN</span></div>
+                <p class="footer-tagline">La plateforme de référence pour connecter l'économie algérienne au reste du continent africain.</p>
+                <div class="social-row">
+                    <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social-btn"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+            <div>
+                <div class="footer-col-title">Marketplace</div>
+                <ul class="footer-links">
+                    <li><a href="{% url 'produits_par_cat' 'AGRO' %}">Agroalimentaire</a></li>
+                    <li><a href="{% url 'produits_par_cat' 'COSM' %}">Produits de beauté</a></li>
+                    <li><a href="{% url 'produits_par_cat' 'ELEC' %}">Électroménager</a></li>
+                    <li><a href="{% url 'produits_par_cat' 'ELECTRONIQUE' %}">Électronique</a></li>
+                    <li><a href="{% url 'marketplace' %}">Tous les produits</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Entreprise</div>
+                <ul class="footer-links">
+                    <li><a href="{% url 'a_propos' %}">À propos</a></li>
+                    <li><a href="{% url 'entreprise' %}">Devenir partenaire</a></li>
+                    <li><a href="#">Conditions d'utilisation</a></li>
+                    <li><a href="#">Confidentialité</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Contact</div>
+                <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i><span>Alger, Algérie</span></div>
+                <div class="footer-contact-item"><i class="fas fa-phone"></i><a href="tel:+213562846629" style="color:inherit;">+213 562 84 66 29</a></div>
+                <div class="footer-contact-item"><i class="fas fa-envelope"></i><a href="mailto:contact@titicen.com" style="color:inherit;">contact@titicen.com</a></div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 TITICEN. Tous droits réservés.</span>
+            <span>Conçu et développé en Algérie 🇩🇿</span>
+        </div>
+    </footer>
+
+    <script>
+        function openNav() {
+            const panel = document.getElementById('sidePanel');
+            panel.style.width = '320px';
+            panel.classList.add('open');
+            document.getElementById('overlay').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeNav() {
+            const panel = document.getElementById('sidePanel');
+            panel.style.width = '0';
+            panel.classList.remove('open');
+            document.getElementById('overlay').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
+    </script>
+</body>
+</html>

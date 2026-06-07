@@ -1,0 +1,444 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Ajouter un produit{% endblock %}
+{% block topbar_title %}Ajouter un produit{% endblock %}
+{% block nav_ajouter %}active{% endblock %}
+
+{% block topbar_actions %}
+    <a href="{% url 'liste_produits' %}" class="btn-ghost">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 24px;
+        max-width: 1000px;
+    }
+
+    @media (max-width: 900px) {
+        .form-layout { grid-template-columns: 1fr; }
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 32px;
+    }
+
+    .form-card-title {
+        font-family: var(--font-display);
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* ── FIELDS ── */
+    .field-group {
+        margin-bottom: 22px;
+    }
+
+    .field-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+    }
+
+    .field-label .required {
+        color: var(--orange);
+        margin-left: 2px;
+    }
+
+    .field-input {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        outline: none;
+        -webkit-appearance: none;
+    }
+
+    .field-input::placeholder { color: var(--muted); opacity: 0.6; }
+
+    .field-input:focus {
+        border-color: var(--orange);
+        box-shadow: 0 0 0 3px rgba(255,107,53,0.12);
+    }
+
+    select.field-input {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237A7A7A' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 36px;
+    }
+
+    select.field-input option {
+        background: var(--surface-2);
+        color: var(--text);
+    }
+
+    textarea.field-input {
+        resize: vertical;
+        min-height: 110px;
+        line-height: 1.6;
+    }
+
+    .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+        .field-row { grid-template-columns: 1fr; }
+    }
+
+    /* ── IMAGE UPLOAD ── */
+    .upload-zone {
+        width: 100%;
+        aspect-ratio: 4/3;
+        border: 2px dashed var(--border);
+        border-radius: 12px;
+        background: var(--surface-2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .upload-zone:hover {
+        border-color: var(--orange);
+        background: var(--orange-soft);
+    }
+
+    .upload-zone.has-image {
+        border-style: solid;
+        border-color: var(--orange);
+    }
+
+    .upload-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+    }
+
+    .upload-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--orange-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--orange);
+        font-size: 1.1rem;
+        margin-bottom: 14px;
+        pointer-events: none;
+        transition: transform 0.2s ease;
+    }
+
+    .upload-zone:hover .upload-icon {
+        transform: scale(1.08);
+    }
+
+    .upload-text {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text);
+        pointer-events: none;
+        margin-bottom: 4px;
+    }
+
+    .upload-sub {
+        font-size: 0.72rem;
+        color: var(--muted);
+        pointer-events: none;
+    }
+
+    #preview-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+        border-radius: 10px;
+    }
+
+    .preview-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        color: white;
+        font-size: 0.8rem;
+        gap: 6px;
+        backdrop-filter: blur(2px);
+    }
+
+    .upload-zone.has-image .preview-overlay {
+        display: flex;
+    }
+
+    /* ── TIPS CARD ── */
+    .tips-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+        margin-top: 0;
+    }
+
+    .tips-title {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-bottom: 16px;
+    }
+
+    .tip-item {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+        font-size: 0.8rem;
+        color: var(--muted);
+        line-height: 1.5;
+    }
+
+    .tip-item i {
+        color: var(--orange);
+        margin-top: 2px;
+        flex-shrink: 0;
+        font-size: 0.75rem;
+    }
+
+    /* ── SUBMIT ── */
+    .submit-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+    }
+
+    .btn-submit {
+        flex: 1;
+        padding: 13px 24px;
+        background: var(--orange);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-submit:hover {
+        background: var(--orange-dark);
+        transform: translateY(-1px);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+
+    .btn-cancel {
+        padding: 13px 20px;
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.18s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-cancel:hover {
+        border-color: var(--text);
+        color: var(--text);
+    }
+
+    /* ── FADE IN ── */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-card  { animation: fadeUp 0.35s ease 0.05s both; }
+    .right-col  { animation: fadeUp 0.35s ease 0.12s both; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<div class="form-layout">
+
+    <!-- Colonne gauche : champs -->
+    <div class="form-card">
+        <div class="form-card-title">Informations du produit</div>
+
+        <div class="field-group">
+            <label class="field-label">Nom du produit <span class="required">*</span></label>
+            <input type="text" name="nom" class="field-input"
+                   placeholder="Ex : Sac de riz 50kg, Huile d'olive 5L…" required>
+        </div>
+
+        <div class="field-row">
+            <div class="field-group">
+                <label class="field-label">Prix <span class="required">*</span></label>
+                <input type="number" name="prix" class="field-input"
+                       placeholder="0" min="0" step="1" required>
+                <span style="font-size:0.72rem;color:var(--muted);margin-top:5px;display:block;">En dinars algériens (DA)</span>
+            </div>
+            <div class="field-group">
+                <label class="field-label">Catégorie <span class="required">*</span></label>
+                <select name="categorie" class="field-input">
+                    <option value="AGRO">Agroalimentaire</option>
+                    <option value="COSM">Produits de beauté</option>
+                    <option value="ELEC">Électroménager</option>
+                    <option value="ELECTRONIQUE">Électronique</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Description <span class="required">*</span></label>
+            <textarea name="description" class="field-input"
+                      placeholder="Décrivez le produit : origine, caractéristiques, conditionnement, quantité minimale de commande…"
+                      required></textarea>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Stock disponible <span class="required">*</span></label>
+            <input type="number" name="stock" class="field-input" placeholder="0" min="0" step="1" value="0" required>
+            <span style="font-size:0.72rem;color:var(--muted);margin-top:5px;display:block;">Nombre d'unit00e9s disponibles 00e0 la vente</span>
+        </div>
+
+        <div class="submit-row">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-check"></i> Publier le produit
+            </button>
+            <a href="{% url 'liste_produits' %}" class="btn-cancel">Annuler</a>
+        </div>
+    </div>
+
+    <!-- Colonne droite : image + conseils -->
+    <div class="right-col" style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Upload image -->
+        <div class="form-card" style="padding:24px;">
+            <div class="form-card-title">Photo du produit</div>
+
+            <div class="upload-zone" id="uploadZone">
+                <input type="file" name="image" accept="image/*" id="imageInput" required>
+                <img id="preview-img" alt="Aperçu">
+                <div class="preview-overlay">
+                    <i class="fas fa-camera"></i> Changer la photo
+                </div>
+                <div class="upload-icon" id="uploadIcon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-text" id="uploadText">Cliquez pour choisir</div>
+                <div class="upload-sub" id="uploadSub">JPG, PNG, WEBP — max 5 Mo</div>
+            </div>
+        </div>
+
+        <!-- Conseils -->
+        <div class="tips-card">
+            <div class="tips-title">Conseils pour bien vendre</div>
+            <div class="tip-item">
+                <i class="fas fa-circle-check"></i>
+                <span>Utilisez une photo nette sur fond clair — les acheteurs décident en 3 secondes.</span>
+            </div>
+            <div class="tip-item">
+                <i class="fas fa-circle-check"></i>
+                <span>Précisez l'unité de vente dans le nom : "Carton 12 unités", "Sachet 1kg"…</span>
+            </div>
+            <div class="tip-item">
+                <i class="fas fa-circle-check"></i>
+                <span>Mentionnez la quantité minimale de commande dans la description.</span>
+            </div>
+            <div class="tip-item">
+                <i class="fas fa-circle-check"></i>
+                <span>Un prix clair et compétitif augmente vos chances d'être contacté.</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const input    = document.getElementById('imageInput');
+    const zone     = document.getElementById('uploadZone');
+    const preview  = document.getElementById('preview-img');
+    const icon     = document.getElementById('uploadIcon');
+    const text     = document.getElementById('uploadText');
+    const sub      = document.getElementById('uploadSub');
+
+    input.addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            zone.classList.add('has-image');
+            icon.style.display = 'none';
+            text.style.display = 'none';
+            sub.style.display  = 'none';
+        };
+        reader.readAsDataURL(file);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,305 @@
+{% extends 'pages/base_principale.html' %}
+{% load static %}
+
+{% block title %}TITICEN | Nos Services{% endblock %}
+{% block meta_description %}TITICEN Services — Visibilité digitale, marketing Afrique et mise en relation B2B pour les entreprises algériennes.{% endblock %}
+{% block nav_service %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: var(--white); }
+
+    /* ── BUTTONS ── */
+    .btn-primary { background: var(--orange); color: var(--white); font-family: var(--font-display); font-weight: 700; font-size: .98rem; padding: 13px 30px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; transition: transform .2s, box-shadow .2s, background .2s; }
+    .btn-primary:hover { background: var(--orange-lt); color: var(--white); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,115,0,.3); }
+    .btn-ghost { color: var(--white); font-weight: 500; font-size: .98rem; padding: 13px 28px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); display: inline-flex; align-items: center; gap: 8px; transition: border-color .2s, background .2s; }
+    .btn-ghost:hover { border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.05); color: var(--white); }
+    .btn-cta-navy { background: var(--navy); color: var(--white); font-family: var(--font-display); font-weight: 700; font-size: .98rem; padding: 14px 32px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; transition: background .2s, transform .2s; }
+    .btn-cta-navy:hover { background: var(--orange); color: var(--white); transform: translateY(-2px); }
+    .btn-cta-outline { color: var(--navy); font-weight: 500; font-size: .98rem; padding: 14px 28px; border-radius: 8px; border: 1px solid rgba(0,26,61,.18); display: inline-flex; align-items: center; gap: 8px; transition: border-color .2s, background .2s; }
+    .btn-cta-outline:hover { border-color: var(--navy); background: var(--off-white); color: var(--navy); }
+
+    /* ── PAGE HERO ── */
+    .page-hero { background: var(--navy); padding: 88px 5vw 100px; position: relative; overflow: hidden; text-align: center; }
+    .page-hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; }
+    .page-hero::after { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 700px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(255,115,0,.15) 0%, transparent 65%); pointer-events: none; }
+    .page-hero-inner { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; }
+    .page-hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,115,0,.12); border: 1px solid rgba(255,115,0,.3); color: var(--orange); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 16px; border-radius: 20px; margin-bottom: 28px; }
+    .page-hero h1 { font-family: var(--font-display); font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 800; color: var(--white); line-height: 1.1; letter-spacing: -.03em; margin-bottom: 22px; }
+    .page-hero h1 em { font-style: normal; color: var(--orange); }
+    .page-hero-sub { font-size: 1.1rem; color: rgba(255,255,255,.6); line-height: 1.7; font-weight: 300; margin-bottom: 40px; }
+    .hero-cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── STATS BAND ── */
+    .stats-band { background: var(--navy-deep); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 36px 5vw; display: flex; justify-content: center; gap: clamp(32px, 6vw, 80px); flex-wrap: wrap; }
+    .sband-item { text-align: center; }
+    .sband-num { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--white); line-height: 1; }
+    .sband-num span { color: var(--orange); }
+    .sband-label { font-size: .78rem; color: var(--muted); margin-top: 5px; font-weight: 300; letter-spacing: .03em; }
+
+    /* ── SECTION UTILS ── */
+    .s-eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); margin-bottom: 12px; }
+    .s-title { font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.1; margin-bottom: 18px; }
+    .s-title.light { color: var(--white); }
+    .s-desc { font-size: .98rem; color: #5a6478; line-height: 1.75; font-weight: 300; max-width: 560px; }
+    .s-desc.light { color: rgba(255,255,255,.6); }
+
+    /* ── SERVICES ENTREPRISES ── */
+    .services-entreprises { padding: 100px 5vw; background: var(--white); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-top: 64px; }
+    .two-col.reverse { direction: rtl; }
+    .two-col.reverse > * { direction: ltr; }
+
+    .service-visual { background: var(--navy); border-radius: 20px; padding: 40px; position: relative; overflow: hidden; min-height: 340px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .service-visual::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 40px 40px; }
+    .service-visual-icon { position: absolute; top: 32px; right: 32px; width: 64px; height: 64px; border-radius: 14px; background: rgba(255,115,0,.15); border: 1px solid rgba(255,115,0,.3); display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .service-visual-icon i { font-size: 1.6rem; color: var(--orange); }
+    .service-visual-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.7); font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 5px 12px; border-radius: 20px; margin-bottom: 12px; position: relative; z-index: 2; width: fit-content; }
+    .service-visual-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--white); position: relative; z-index: 2; line-height: 1.2; }
+    .service-visual-title em { font-style: normal; color: var(--orange); }
+    .visual-metrics { display: flex; gap: 20px; margin-top: 24px; position: relative; z-index: 2; }
+    .vm-item { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 12px 16px; flex: 1; }
+    .vm-num { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: var(--white); }
+    .vm-num span { color: var(--orange); }
+    .vm-label { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+
+    .service-number { font-family: var(--font-display); font-size: 4rem; font-weight: 800; color: rgba(0,26,61,.07); line-height: 1; margin-bottom: -12px; }
+    .service-title { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; color: var(--navy); letter-spacing: -.02em; margin-bottom: 16px; line-height: 1.2; }
+    .service-title em { font-style: normal; color: var(--orange); }
+    .service-desc { font-size: .96rem; color: #5a6478; line-height: 1.8; font-weight: 300; margin-bottom: 28px; }
+
+    .feature-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .feature-list li { display: flex; align-items: flex-start; gap: 12px; font-size: .92rem; color: #3d4a5c; line-height: 1.5; }
+    .feature-list li::before { content: ''; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,115,0,.1); border: 1px solid rgba(255,115,0,.25); flex-shrink: 0; margin-top: 1px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 5l2.5 2.5L8 3' stroke='%23ff7300' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; }
+
+    .badge-coming { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,115,0,.08); border: 1px solid rgba(255,115,0,.2); color: var(--orange); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; }
+
+    /* ── NOUVEAUTÉ : NOTIFICATIONS ── */
+    .notif-highlight {
+        background: linear-gradient(135deg, var(--navy) 0%, #0a1f40 100%);
+        border: 1px solid rgba(255,115,0,.2);
+        border-radius: 16px;
+        padding: 28px 32px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 24px;
+    }
+    .notif-highlight-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(255,115,0,.15); display: flex; align-items: center; justify-content: center; color: var(--orange); font-size: 1.1rem; flex-shrink: 0; }
+    .notif-highlight-text { }
+    .notif-highlight-title { font-family: var(--font-display); font-size: .9rem; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+    .notif-highlight-desc { font-size: .8rem; color: rgba(255,255,255,.5); line-height: 1.5; }
+
+    /* ── ACHETEURS ── */
+    .buyers-section { background: var(--off-white); padding: 100px 5vw; }
+    .buyers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+    .buyer-card { background: var(--white); border-radius: 16px; padding: 32px 28px; border: 1px solid rgba(0,0,0,.06); transition: transform .3s, box-shadow .3s; }
+    .buyer-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,.08); }
+    .buyer-card-icon { width: 52px; height: 52px; background: var(--navy); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+    .buyer-card-icon i { font-size: 1.3rem; color: var(--orange); }
+    .buyer-card-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+    .buyer-card-desc { font-size: .9rem; color: #5a6478; line-height: 1.7; font-weight: 300; }
+
+    /* ── PROCESS ── */
+    .process-section { background: var(--navy); padding: 100px 5vw; }
+    .process-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 64px; position: relative; }
+    .process-steps::before { content: ''; position: absolute; top: 28px; left: 12.5%; width: 75%; height: 1px; background: rgba(255,115,0,.25); z-index: 0; }
+    .process-step { text-align: center; padding: 0 20px; position: relative; z-index: 1; }
+    .step-dot { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,115,0,.1); border: 2px solid var(--orange); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: var(--orange); transition: background .3s; }
+    .process-step:hover .step-dot { background: var(--orange); color: var(--white); }
+    .step-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 10px; }
+    .step-desc { font-size: .84rem; color: var(--muted); line-height: 1.6; font-weight: 300; }
+
+    /* ── CTA FINAL ── */
+    .cta-section { padding: 100px 5vw; background: var(--white); text-align: center; }
+    .cta-inner { max-width: 640px; margin: 0 auto; }
+    .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+        .two-col { grid-template-columns: 1fr; gap: 40px; }
+        .two-col.reverse { direction: ltr; }
+        .buyers-grid { grid-template-columns: repeat(2, 1fr); }
+        .process-steps { grid-template-columns: repeat(2, 1fr); gap: 40px; }
+        .process-steps::before { display: none; }
+    }
+    @media (max-width: 640px) {
+        .buyers-grid { grid-template-columns: 1fr; }
+        .process-steps { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ─── HERO ─── -->
+<section class="page-hero">
+    <div class="page-hero-inner">
+        <div class="page-hero-badge"><i class="fas fa-rocket"></i> Ce que TITICEN fait pour vous</div>
+        <h1>Des services conçus pour<br><em>conquérir l'Afrique.</em></h1>
+        <p class="page-hero-sub">Visibilité digitale, marketing ciblé et mise en relation B2B. Que vous soyez une entreprise algérienne prête à exporter ou un acheteur africain en quête de produits de qualité — TITICEN est votre pont.</p>
+        <div class="hero-cta-row">
+            <a href="{% url 'inscription' %}" class="btn-primary">Ouvrir ma boutique <i class="fas fa-arrow-right"></i></a>
+            <a href="{% url 'marketplace' %}" class="btn-ghost"><i class="fas fa-shopping-bag"></i> Explorer les produits</a>
+        </div>
+    </div>
+</section>
+
+<!-- ─── STATS BAND ─── -->
+<div class="stats-band">
+    <div class="sband-item"><div class="sband-num">54<span>+</span></div><div class="sband-label">Pays africains accessibles</div></div>
+    <div class="sband-item"><div class="sband-num">4</div><div class="sband-label">Secteurs couverts</div></div>
+    <div class="sband-item"><div class="sband-num">100<span>%</span></div><div class="sband-label">Algérien &amp; indépendant</div></div>
+    <div class="sband-item"><div class="sband-num">0<span> DA</span></div><div class="sband-label">Pour créer votre boutique</div></div>
+</div>
+
+<!-- ─── SERVICES ENTREPRISES ─── -->
+<section class="services-entreprises">
+    <div class="s-eyebrow">Pour les entreprises algériennes</div>
+    <div class="s-title">Exportez. Soyez vus. Grandissez.</div>
+
+    <!-- Service 01 -->
+    <div class="two-col">
+        <div class="service-visual">
+            <div class="service-visual-icon"><i class="fas fa-store"></i></div>
+            <div class="service-visual-tag"><i class="fas fa-check-circle"></i> Disponible maintenant</div>
+            <div class="service-visual-title">Votre boutique<br><em>en ligne en Afrique</em></div>
+            <div class="visual-metrics">
+                <div class="vm-item"><div class="vm-num">24<span>h</span></div><div class="vm-label">Mise en ligne</div></div>
+                <div class="vm-item"><div class="vm-num">∞</div><div class="vm-label">Produits publiables</div></div>
+            </div>
+        </div>
+        <div class="service-text">
+            <div class="service-number">01</div>
+            <div class="service-title">Vitrine digitale<br><em>panafricaine</em></div>
+            <p class="service-desc">Créez votre boutique en quelques minutes et exposez vos produits à des millions d'acheteurs africains. Tableau de bord intuitif, gestion des commandes en temps réel, et visibilité immédiate sur toute la plateforme TITICEN.</p>
+            <ul class="feature-list">
+                <li>Création de boutique avec logo, description et catalogue complet</li>
+                <li>Tableau de bord : produits, commandes, chiffre d'affaires mensuel</li>
+                <li>Référencement automatique dans les catégories Marketplace</li>
+                <li>Gestion des statuts de commandes en temps réel</li>
+            </ul>
+            <!-- Highlight notifications -->
+            <div class="notif-highlight">
+                <div class="notif-highlight-icon"><i class="fas fa-bell"></i></div>
+                <div class="notif-highlight-text">
+                    <div class="notif-highlight-title">Notifications en temps réel</div>
+                    <div class="notif-highlight-desc">Dès qu'un acheteur passe commande, vous êtes alerté instantanément par email et dans votre tableau de bord — ne manquez plus jamais une vente.</div>
+                </div>
+            </div>
+            <div style="margin-top:24px;">
+                <a href="{% url 'inscription' %}" class="btn-primary" style="display:inline-flex;">Créer ma boutique gratuitement <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service 02 -->
+    <div class="two-col reverse" style="margin-top:80px;">
+        <div class="service-visual">
+            <div class="service-visual-icon"><i class="fas fa-bullhorn"></i></div>
+            <div class="service-visual-tag"><i class="fas fa-check-circle"></i> Disponible maintenant</div>
+            <div class="service-visual-title">Campagnes ciblées<br><em>marché par marché</em></div>
+            <div class="visual-metrics">
+                <div class="vm-item"><div class="vm-num">5<span>+</span></div><div class="vm-label">Pays ciblés</div></div>
+                <div class="vm-item"><div class="vm-num">B2C</div><div class="vm-label">+ Grossistes</div></div>
+            </div>
+        </div>
+        <div class="service-text">
+            <div class="service-number">02</div>
+            <div class="service-title">Marketing<br><em>Afrique subsaharienne</em></div>
+            <p class="service-desc">TITICEN ne se contente pas d'héberger vos produits. Nous assurons la promotion active de la plateforme dans les pays cibles — réseaux sociaux, communautés d'acheteurs, partenariats locaux — pour que vos produits soient vus par les bonnes personnes, au bon moment.</p>
+            <ul class="feature-list">
+                <li>Présence active sur les réseaux sociaux des marchés cibles</li>
+                <li>Campagnes de notoriété relayées auprès des acheteurs africains</li>
+                <li>Vos produits mis en avant dans les newsletters TITICEN</li>
+                <li>Couverture B2C (consommateurs) et B2B (grossistes)</li>
+            </ul>
+            <a href="{% url 'inscription' %}" class="btn-primary" style="display:inline-flex;">Bénéficier de la visibilité <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+    <!-- Service 03 -->
+    <div class="two-col" style="margin-top:80px;">
+        <div class="service-visual" style="background:linear-gradient(135deg,var(--navy-deep) 0%,#0a1f40 100%);">
+            <div class="service-visual-icon" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);"><i class="fas fa-handshake" style="color:rgba(255,255,255,.3);"></i></div>
+            <div class="service-visual-tag"><i class="fas fa-clock"></i> Bientôt disponible</div>
+            <div class="service-visual-title" style="color:rgba(255,255,255,.4);">Mise en relation<br>B2B directe</div>
+            <div class="visual-metrics">
+                <div class="vm-item" style="opacity:.35;"><div class="vm-num" style="color:rgba(255,255,255,.4);">B2B</div><div class="vm-label">Grossistes &amp; distributeurs</div></div>
+                <div class="vm-item" style="opacity:.35;"><div class="vm-num" style="color:rgba(255,255,255,.4);">Direct</div><div class="vm-label">Sans intermédiaire</div></div>
+            </div>
+        </div>
+        <div class="service-text">
+            <div class="service-number">03</div>
+            <div class="service-title">Mise en relation<br><em>B2B</em></div>
+            <p class="service-desc">La prochaine étape de TITICEN : connecter directement les entreprises algériennes avec des grossistes, importateurs et distributeurs africains. Des partenariats commerciaux durables, sans frontières ni intermédiaires coûteux.</p>
+            <ul class="feature-list">
+                <li>Profils d'acheteurs B2B vérifiés par pays et par secteur</li>
+                <li>Messagerie directe entreprise-distributeur sécurisée</li>
+                <li>Demandes de devis et négociation de volumes sur la plateforme</li>
+                <li>Accompagnement dans les démarches d'exportation</li>
+            </ul>
+            <span class="badge-coming"><i class="fas fa-clock"></i> En cours de développement</span>
+        </div>
+    </div>
+</section>
+
+<!-- ─── ACHETEURS AFRICAINS ─── -->
+<section class="buyers-section">
+    <div class="s-eyebrow">Pour les acheteurs africains</div>
+    <div class="s-title">Trouvez. Comparez. Commandez.</div>
+    <p class="s-desc" style="margin-top:14px;">Consommateurs ou grossistes, accédez directement à des produits algériens de qualité — sans détour, sans intermédiaire.</p>
+    <div class="buyers-grid">
+        <div class="buyer-card"><div class="buyer-card-icon"><i class="fas fa-search"></i></div><div class="buyer-card-title">Catalogue centralisé</div><p class="buyer-card-desc">Tous les produits algériens exportables réunis en un seul endroit, organisés par catégorie et filtrables selon vos besoins.</p></div>
+        <div class="buyer-card"><div class="buyer-card-icon"><i class="fas fa-shield-alt"></i></div><div class="buyer-card-title">Vendeurs vérifiés</div><p class="buyer-card-desc">Chaque entreprise inscrite est identifiée avec son registre de commerce et son NIF. Vous achetez en toute confiance.</p></div>
+        <div class="buyer-card"><div class="buyer-card-icon"><i class="fas fa-shipping-fast"></i></div><div class="buyer-card-title">Commande simplifiée</div><p class="buyer-card-desc">Ajoutez au panier, passez commande en quelques clics. Le vendeur est notifié instantanément par email et dans son tableau de bord.</p></div>
+        <div class="buyer-card"><div class="buyer-card-icon"><i class="fas fa-history"></i></div><div class="buyer-card-title">Suivi de vos achats</div><p class="buyer-card-desc">Votre espace personnel vous donne accès à l'historique de toutes vos commandes et à leur statut en temps réel.</p></div>
+        <div class="buyer-card"><div class="buyer-card-icon"><i class="fas fa-globe-africa"></i></div><div class="buyer-card-title">Accès depuis partout</div><p class="buyer-card-desc">Accessible depuis n'importe quel pays d'Afrique subsaharienne, sur mobile comme sur ordinateur.</p></div>
+        <div class="buyer-card"><div class="buyer-card-icon"><i class="fas fa-tags"></i></div><div class="buyer-card-title">Prix compétitifs</div><p class="buyer-card-desc">En supprimant les intermédiaires, TITICEN permet d'accéder à des prix proches du tarif producteur.</p></div>
+    </div>
+</section>
+
+<!-- ─── COMMENT ÇA MARCHE ─── -->
+<section class="process-section">
+    <div style="text-align:center;max-width:560px;margin:0 auto;">
+        <div class="s-eyebrow">Comment ça marche</div>
+        <div class="s-title light">De l'inscription à la première vente</div>
+    </div>
+    <div class="process-steps">
+        <div class="process-step">
+            <div class="step-dot">01</div>
+            <div class="step-title">Créez votre compte</div>
+            <p class="step-desc">Inscrivez votre entreprise en 2 minutes avec vos informations légales (RC, NIF).</p>
+        </div>
+        <div class="process-step">
+            <div class="step-dot">02</div>
+            <div class="step-title">Publiez vos produits</div>
+            <p class="step-desc">Ajoutez photos, descriptions, prix et stock. Votre boutique est en ligne immédiatement.</p>
+        </div>
+        <div class="process-step">
+            <div class="step-dot">03</div>
+            <div class="step-title">TITICEN vous promeut</div>
+            <p class="step-desc">Vos produits sont promus auprès des acheteurs africains via nos canaux marketing.</p>
+        </div>
+        <div class="process-step">
+            <div class="step-dot">04</div>
+            <div class="step-title">Gérez vos commandes</div>
+            <p class="step-desc">Recevez les commandes sur votre tableau de bord, soyez notifié en temps réel et traitez-les facilement.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ─── CTA FINAL ─── -->
+<section class="cta-section">
+    <div class="cta-inner">
+        <div class="s-eyebrow" style="text-align:center;">Prêt à commencer ?</div>
+        <div class="s-title" style="text-align:center;">L'Afrique vous attend.<br>TITICEN vous y emmène.</div>
+        <p class="s-desc" style="text-align:center;margin:16px auto 40px;">Rejoignez les entreprises algériennes qui ont déjà fait le choix de l'Afrique. Gratuit. Sans engagement. En ligne en 24h.</p>
+        <div class="cta-row">
+            <a href="{% url 'inscription' %}" class="btn-cta-navy"><i class="fas fa-store"></i> Créer ma boutique</a>
+            <a href="{% url 'marketplace' %}" class="btn-cta-outline">Explorer la marketplace <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

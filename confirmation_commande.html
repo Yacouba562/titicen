@@ -1,0 +1,250 @@
+{% extends 'pages/base_principale.html' %}
+{% load static %}
+
+{% block title %}TITICEN | Commande confirmée{% endblock %}
+{% block nav_marketplace %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: var(--off-white); }
+
+    .confirm-wrapper {
+        max-width: 620px;
+        margin: 64px auto;
+        padding: 0 5vw;
+    }
+
+    .confirm-card {
+        background: var(--white);
+        border: 1px solid rgba(0,26,61,.08);
+        border-radius: 20px;
+        padding: 52px 48px;
+        text-align: center;
+    }
+
+    /* ── ICÔNE SUCCÈS ── */
+    .success-icon {
+        width: 80px; height: 80px;
+        border-radius: 50%;
+        background: rgba(52,211,153,.12);
+        border: 2px solid rgba(52,211,153,.3);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 28px;
+        animation: popIn .5s cubic-bezier(.175,.885,.32,1.275) both;
+    }
+    .success-icon i { font-size: 2rem; color: #059669; }
+
+    @keyframes popIn {
+        from { opacity: 0; transform: scale(.6); }
+        to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── TEXTES ── */
+    .confirm-eyebrow {
+        font-size: .72rem; font-weight: 700;
+        letter-spacing: .12em; text-transform: uppercase;
+        color: #059669; margin-bottom: 10px;
+    }
+
+    .confirm-title {
+        font-family: var(--font-display);
+        font-size: 1.8rem; font-weight: 800;
+        color: var(--navy); letter-spacing: -.025em;
+        line-height: 1.15; margin-bottom: 14px;
+    }
+
+    .confirm-desc {
+        font-size: .95rem; color: #5a6478;
+        line-height: 1.75; font-weight: 300;
+        margin-bottom: 32px;
+    }
+
+    .confirm-desc strong { color: var(--navy); font-weight: 600; }
+
+    /* ── RÉCAP MINI ── */
+    .recap-mini {
+        background: var(--off-white);
+        border: 1px solid rgba(0,26,61,.08);
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-bottom: 32px;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .recap-mini-row {
+        display: flex; align-items: center;
+        justify-content: space-between;
+        font-size: .85rem;
+    }
+    .recap-mini-key { color: var(--muted); }
+    .recap-mini-val { font-weight: 600; color: var(--navy); }
+    .recap-mini-val.price {
+        font-family: var(--font-display);
+        font-size: 1rem; font-weight: 800;
+        color: var(--orange);
+    }
+
+    /* ── ÉTAPES ── */
+    .steps-row {
+        display: flex; gap: 0;
+        margin-bottom: 36px;
+        position: relative;
+    }
+    .steps-row::before {
+        content: '';
+        position: absolute;
+        top: 18px; left: 16.5%; width: 67%;
+        height: 1px; background: rgba(0,26,61,.1);
+    }
+    .step {
+        flex: 1; text-align: center;
+        position: relative; z-index: 1;
+    }
+    .step-dot {
+        width: 36px; height: 36px;
+        border-radius: 50%; margin: 0 auto 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .8rem; font-weight: 700;
+        border: 2px solid transparent;
+    }
+    .step-dot.done {
+        background: rgba(52,211,153,.15);
+        border-color: rgba(52,211,153,.4);
+        color: #059669;
+    }
+    .step-dot.pending {
+        background: var(--off-white);
+        border-color: rgba(0,26,61,.1);
+        color: var(--muted);
+    }
+    .step-label {
+        font-size: .72rem; color: var(--muted);
+        line-height: 1.3; font-weight: 400;
+    }
+    .step-label.done { color: #059669; font-weight: 600; }
+
+    /* ── ACTIONS ── */
+    .actions-row {
+        display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .btn-continue {
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; padding: 14px 28px;
+        background: var(--orange); color: var(--white);
+        border-radius: 10px; font-family: var(--font-display);
+        font-weight: 700; font-size: .95rem;
+        transition: background .2s, transform .2s;
+        text-decoration: none;
+    }
+    .btn-continue:hover { background: var(--orange-lt); color: var(--white); transform: translateY(-1px); }
+
+    .btn-espace {
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; padding: 13px 28px;
+        border: 1.5px solid rgba(0,26,61,.1);
+        border-radius: 10px; color: var(--navy);
+        font-size: .9rem; font-weight: 500;
+        transition: border-color .2s, background .2s;
+        text-decoration: none;
+    }
+    .btn-espace:hover { border-color: var(--navy); background: var(--off-white); color: var(--navy); }
+
+    @media (max-width: 500px) {
+        .confirm-card { padding: 36px 24px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="confirm-wrapper">
+    <div class="confirm-card">
+
+        <!-- Icône succès -->
+        <div class="success-icon">
+            <i class="fas fa-circle-check"></i>
+        </div>
+
+        <!-- Textes -->
+        <div class="confirm-eyebrow">
+            {% if panier_valide %}
+                <i class="fas fa-check"></i> Panier validé
+            {% else %}
+                <i class="fas fa-check"></i> Commande enregistrée
+            {% endif %}
+        </div>
+
+        <div class="confirm-title">
+            {% if panier_valide %}
+                Vos commandes ont<br>bien été transmises !
+            {% else %}
+                Merci pour<br>votre commande !
+            {% endif %}
+        </div>
+
+        <p class="confirm-desc">
+            {% if panier_valide %}
+                Toutes les entreprises concernées ont été notifiées. Elles vous contacteront au numéro indiqué pour organiser la livraison.
+            {% else %}
+                Votre demande pour <strong>{{ produit.nom }}</strong> a bien été transmise au vendeur. Il vous contactera sous peu au numéro indiqué pour organiser la livraison.
+            {% endif %}
+        </p>
+
+        <!-- Récap mini (commande simple uniquement) -->
+        {% if not panier_valide and produit %}
+        <div class="recap-mini">
+            <div class="recap-mini-row">
+                <span class="recap-mini-key">Produit</span>
+                <span class="recap-mini-val">{{ produit.nom }}</span>
+            </div>
+            <div class="recap-mini-row">
+                <span class="recap-mini-key">Catégorie</span>
+                <span class="recap-mini-val">{{ produit.get_categorie_display }}</span>
+            </div>
+            <div class="recap-mini-row">
+                <span class="recap-mini-key">Total payé</span>
+                <span class="recap-mini-val price">{{ produit.prix|floatformat:0 }} DA</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Étapes -->
+        <div class="steps-row">
+            <div class="step">
+                <div class="step-dot done"><i class="fas fa-check"></i></div>
+                <div class="step-label done">Commande<br>passée</div>
+            </div>
+            <div class="step">
+                <div class="step-dot pending">2</div>
+                <div class="step-label">Contact<br>vendeur</div>
+            </div>
+            <div class="step">
+                <div class="step-dot pending">3</div>
+                <div class="step-label">Livraison<br>organisée</div>
+            </div>
+        </div>
+
+        <!-- Boutons -->
+        <div class="actions-row">
+            <a href="{% url 'marketplace' %}" class="btn-continue">
+                <i class="fas fa-shopping-bag"></i> Continuer mes achats
+            </a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'tableau_bord_visiteur' %}" class="btn-espace">
+                <i class="fas fa-user"></i> Voir mes commandes
+            </a>
+            {% else %}
+            <a href="{% url 'inscription_visiteur' %}" class="btn-espace">
+                <i class="fas fa-user-plus"></i> Créer un compte pour suivre mes commandes
+            </a>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,350 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Mes produits{% endblock %}
+{% block topbar_title %}Mes produits{% endblock %}
+{% block nav_produits %}active{% endblock %}
+
+{% block topbar_actions %}
+    <a href="{% url 'ajouter_produit' %}" class="btn-primary-orange">
+        <i class="fas fa-plus"></i> Nouveau produit
+    </a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── STATS BAR ── */
+    .stats-bar {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        padding: 20px 28px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 28px;
+    }
+
+    .stat-item {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .stat-value {
+        font-family: var(--font-display);
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -0.03em;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        font-weight: 500;
+    }
+
+    .stat-divider {
+        width: 1px;
+        height: 36px;
+        background: var(--border);
+    }
+
+    /* ── PRODUCT GRID ── */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 18px;
+    }
+
+    .product-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+        animation: fadeUp 0.35s ease both;
+    }
+
+    .product-card:hover {
+        border-color: rgba(255,107,53,0.35);
+        transform: translateY(-3px);
+    }
+
+    .product-image-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4/3;
+        background: var(--surface-2);
+        overflow: hidden;
+    }
+
+    .product-image-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .product-card:hover .product-image-wrap img {
+        transform: scale(1.04);
+    }
+
+    .product-no-image {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 2rem;
+        opacity: 0.3;
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 4px 10px;
+        border-radius: 100px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        backdrop-filter: blur(8px);
+        background: rgba(13,13,13,0.75);
+        border: 1px solid var(--border);
+        color: var(--orange);
+    }
+
+    .product-body {
+        padding: 18px 20px;
+    }
+
+    .product-name {
+        font-family: var(--font-display);
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .product-desc {
+        font-size: 0.78rem;
+        color: var(--muted);
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 16px;
+        min-height: 2.4em;
+    }
+
+    .product-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+    }
+
+    .product-price {
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -0.02em;
+    }
+
+    .product-price .currency {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-left: 3px;
+    }
+
+    .product-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .action-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.18s ease;
+        color: var(--muted);
+    }
+
+    .action-btn:hover {
+        color: var(--text);
+        border-color: var(--text);
+    }
+
+    .action-btn.delete:hover {
+        color: #ef4444;
+        border-color: #ef4444;
+        background: rgba(239,68,68,0.08);
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state-full {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 80px 24px;
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: 14px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: var(--orange-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        color: var(--orange);
+        margin-bottom: 20px;
+    }
+
+    .empty-title {
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .empty-sub {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 24px;
+        max-width: 320px;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    {% for i in produits %}
+    .product-card:nth-child({{ forloop.counter }}) { animation-delay: {{ forloop.counter0 }}0ms; }
+    {% endfor %}
+
+    @media (max-width: 700px) {
+        .stats-bar { gap: 18px; flex-wrap: wrap; }
+        .product-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Barre de stats -->
+<div class="stats-bar">
+    <div class="stat-item">
+        <div class="stat-value">{{ produits|length }}</div>
+        <div class="stat-label">Produits publiés</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+        <div class="stat-value">
+            {% with agro=0 %}{{ produits|length }}{% endwith %}
+        </div>
+        <div class="stat-label">Catégories actives</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+        <div class="stat-value" style="color: var(--orange);">
+            {% if produits %}En ligne{% else %}—{% endif %}
+        </div>
+        <div class="stat-label">Statut boutique</div>
+    </div>
+</div>
+
+<!-- Grille produits -->
+{% if produits %}
+<div class="product-grid">
+    {% for produit in produits %}
+    <div class="product-card">
+
+        <div class="product-image-wrap">
+            {% if produit.image %}
+                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}">
+            {% else %}
+                <div class="product-no-image">
+                    <i class="fas fa-image"></i>
+                </div>
+            {% endif %}
+            <span class="product-badge">{{ produit.get_categorie_display }}</span>
+        </div>
+
+        <div class="product-body">
+            <div class="product-name">{{ produit.nom }}</div>
+            <div class="product-desc">{{ produit.description }}</div>
+
+            <div class="product-footer">
+                <div>
+                    <div class="product-price">
+                        {{ produit.prix|floatformat:0 }}<span class="currency">DA</span>
+                    </div>
+                    {% if produit.en_stock %}
+                        <span style="font-size:0.68rem;color:#34d399;display:block;margin-top:3px;">
+                            <i class="fas fa-circle" style="font-size:0.5rem;"></i> {{ produit.stock }} en stock
+                        </span>
+                    {% else %}
+                        <span style="font-size:0.68rem;color:#ef4444;display:block;margin-top:3px;">
+                            <i class="fas fa-circle" style="font-size:0.5rem;"></i> Rupture
+                        </span>
+                    {% endif %}
+                </div>
+                <div class="product-actions">
+                    <a href="{% url 'modifier_produit' produit.pk %}" class="action-btn" title="Modifier">
+                        <i class="fas fa-pen"></i>
+                    </a>
+                    <a href="{% url 'supprimer_produit' produit.pk %}" class="action-btn delete" title="Supprimer">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<!-- Empty state -->
+<div class="empty-state-full">
+    <div class="empty-icon"><i class="fas fa-box-open"></i></div>
+    <div class="empty-title">Aucun produit pour l'instant</div>
+    <div class="empty-sub">Ajoutez votre premier produit pour qu'il apparaisse dans la marketplace TITICEN.</div>
+    <a href="{% url 'ajouter_produit' %}" class="btn-primary-orange">
+        <i class="fas fa-plus"></i> Ajouter un produit
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

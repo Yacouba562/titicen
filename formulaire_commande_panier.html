@@ -1,0 +1,332 @@
+{% extends 'pages/base_principale.html' %}
+{% load static %}
+
+{% block title %}TITICEN | Valider mon panier{% endblock %}
+{% block nav_marketplace %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: var(--off-white); }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb {
+        padding: 14px 5vw; background: var(--white);
+        border-bottom: 1px solid rgba(0,26,61,.07);
+        display: flex; align-items: center; gap: 8px;
+        font-size: .82rem; color: var(--muted);
+    }
+    .breadcrumb a { color: var(--muted); transition: color .2s; }
+    .breadcrumb a:hover { color: var(--orange); }
+    .breadcrumb i { font-size: .65rem; }
+    .breadcrumb .current { color: var(--navy); font-weight: 500; }
+
+    /* ── LAYOUT ── */
+    .checkout-wrapper {
+        max-width: 960px;
+        margin: 48px auto;
+        padding: 0 5vw;
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 28px;
+        align-items: start;
+    }
+
+    /* ── FORMULAIRE ── */
+    .form-card {
+        background: var(--white);
+        border: 1px solid rgba(0,26,61,.08);
+        border-radius: 18px;
+        padding: 36px;
+    }
+
+    .form-card-eyebrow {
+        font-size: .72rem; font-weight: 700;
+        letter-spacing: .12em; text-transform: uppercase;
+        color: var(--orange); margin-bottom: 6px;
+    }
+
+    .form-card-title {
+        font-family: var(--font-display);
+        font-size: 1.5rem; font-weight: 800;
+        color: var(--navy); letter-spacing: -.02em;
+        margin-bottom: 28px; line-height: 1.2;
+    }
+
+    .field-group { margin-bottom: 20px; }
+
+    .field-label {
+        display: block; font-size: .78rem; font-weight: 500;
+        color: var(--muted); text-transform: uppercase;
+        letter-spacing: .08em; margin-bottom: 8px;
+    }
+    .field-label .req { color: var(--orange); }
+
+    .field-input {
+        width: 100%; padding: 13px 16px;
+        background: var(--off-white);
+        border: 1.5px solid rgba(0,26,61,.1);
+        border-radius: 10px; color: var(--navy);
+        font-family: var(--font-body); font-size: .9rem;
+        transition: border-color .18s, box-shadow .18s, background .18s;
+        outline: none;
+    }
+    .field-input::placeholder { color: var(--muted); opacity: .6; }
+    .field-input:focus {
+        border-color: var(--orange);
+        background: var(--white);
+        box-shadow: 0 0 0 3px rgba(255,115,0,.1);
+    }
+
+    .field-hint {
+        font-size: .72rem; color: var(--muted);
+        margin-top: 5px; display: block; line-height: 1.4;
+    }
+
+    /* ── SUBMIT ── */
+    .btn-confirm {
+        display: flex; align-items: center; justify-content: center;
+        gap: 10px; width: 100%;
+        padding: 16px; border-radius: 10px;
+        background: var(--orange); color: var(--white);
+        border: none; font-family: var(--font-display);
+        font-size: 1rem; font-weight: 700;
+        cursor: pointer; margin-top: 28px;
+        transition: background .2s, transform .2s, box-shadow .2s;
+    }
+    .btn-confirm:hover {
+        background: var(--orange-lt);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(255,115,0,.3);
+    }
+
+    .btn-cancel {
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; width: 100%;
+        padding: 13px; border-radius: 10px;
+        border: 1.5px solid rgba(0,26,61,.1);
+        background: transparent; color: var(--muted);
+        font-family: var(--font-body); font-size: .9rem;
+        cursor: pointer; text-decoration: none;
+        margin-top: 10px;
+        transition: border-color .18s, color .18s;
+    }
+    .btn-cancel:hover { border-color: var(--navy); color: var(--navy); }
+
+    .security-row {
+        display: flex; align-items: center; gap: 8px;
+        font-size: .75rem; color: var(--muted);
+        margin-top: 16px; justify-content: center;
+    }
+    .security-row i { color: var(--orange); }
+
+    /* ── RÉCAP PANIER ── */
+    .recap-card {
+        background: var(--white);
+        border: 1px solid rgba(0,26,61,.08);
+        border-radius: 18px;
+        overflow: hidden;
+        position: sticky;
+        top: 100px;
+    }
+
+    .recap-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid rgba(0,26,61,.07);
+        display: flex; align-items: center;
+        justify-content: space-between;
+    }
+    .recap-header-title {
+        font-family: var(--font-display);
+        font-size: .85rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .08em;
+        color: var(--muted);
+    }
+    .recap-count {
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--orange); color: var(--white);
+        font-size: .7rem; font-weight: 700;
+        min-width: 22px; height: 22px;
+        border-radius: 11px; padding: 0 6px;
+    }
+
+    /* Liste articles */
+    .recap-items { padding: 16px 24px; display: flex; flex-direction: column; gap: 14px; max-height: 320px; overflow-y: auto; }
+
+    .recap-item {
+        display: flex; align-items: center; gap: 12px;
+    }
+    .recap-item-img {
+        width: 46px; height: 46px; border-radius: 8px;
+        object-fit: cover; background: var(--off-white);
+        border: 1px solid rgba(0,26,61,.07); flex-shrink: 0;
+    }
+    .recap-item-img-ph {
+        width: 46px; height: 46px; border-radius: 8px;
+        background: var(--off-white); border: 1px solid rgba(0,26,61,.07);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--muted); font-size: .85rem; flex-shrink: 0;
+    }
+    .recap-item-info { flex: 1; min-width: 0; }
+    .recap-item-name {
+        font-size: .84rem; font-weight: 600; color: var(--navy);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .recap-item-qty { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+    .recap-item-price {
+        font-family: var(--font-display);
+        font-size: .9rem; font-weight: 700;
+        color: var(--navy); flex-shrink: 0;
+    }
+
+    /* Totaux */
+    .recap-totals {
+        padding: 16px 24px;
+        border-top: 1px solid rgba(0,26,61,.07);
+        display: flex; flex-direction: column; gap: 10px;
+    }
+    .recap-row {
+        display: flex; align-items: center;
+        justify-content: space-between;
+        font-size: .85rem;
+    }
+    .recap-row .k { color: var(--muted); }
+    .recap-row .v { font-weight: 600; color: var(--navy); }
+
+    .recap-total-row {
+        display: flex; align-items: center;
+        justify-content: space-between;
+        padding-top: 12px;
+        border-top: 1px solid rgba(0,26,61,.07);
+    }
+    .recap-total-label { font-size: .88rem; font-weight: 700; color: var(--navy); }
+    .recap-total-price {
+        font-family: var(--font-display);
+        font-size: 1.5rem; font-weight: 800;
+        color: var(--orange); letter-spacing: -.02em;
+    }
+    .recap-total-price .curr {
+        font-size: .75rem; font-weight: 500;
+        color: var(--muted); margin-left: 3px;
+        font-family: var(--font-body);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 780px) {
+        .checkout-wrapper { grid-template-columns: 1fr; }
+        .recap-card { position: static; order: -1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="{% url 'home' %}">Accueil</a>
+    <i class="fas fa-chevron-right"></i>
+    <a href="{% url 'marketplace' %}">Marketplace</a>
+    <i class="fas fa-chevron-right"></i>
+    <a href="{% url 'voir_panier' %}">Mon panier</a>
+    <i class="fas fa-chevron-right"></i>
+    <span class="current">Valider la commande</span>
+</div>
+
+<!-- CONTENU -->
+<div class="checkout-wrapper">
+
+    <!-- ── Formulaire ── -->
+    <div class="form-card">
+        <div class="form-card-eyebrow"><i class="fas fa-bag-shopping"></i> Validation du panier</div>
+        <div class="form-card-title">Vos coordonnées<br>de livraison</div>
+
+        <form method="POST" action="{% url 'valider_panier' %}">
+            {% csrf_token %}
+
+            <div class="field-group">
+                <label class="field-label" for="nom_complet">
+                    Nom complet <span class="req">*</span>
+                </label>
+                <input
+                    type="text"
+                    name="nom_complet"
+                    id="nom_complet"
+                    class="field-input"
+                    placeholder="Ex : Amadou Diallo"
+                    required
+                    {% if user.is_authenticated %}value="{{ user.first_name }} {{ user.last_name }}"{% endif %}
+                >
+                <span class="field-hint">Nom tel qu'il apparaîtra sur chaque commande</span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="telephone">
+                    Numéro de téléphone <span class="req">*</span>
+                </label>
+                <input
+                    type="tel"
+                    name="telephone"
+                    id="telephone"
+                    class="field-input"
+                    placeholder="Ex : +221 77 XXX XX XX"
+                    required
+                >
+                <span class="field-hint">Les vendeurs vous contacteront sur ce numéro pour organiser les livraisons</span>
+            </div>
+
+            <button type="submit" class="btn-confirm">
+                <i class="fas fa-circle-check"></i> Confirmer toutes les commandes
+            </button>
+            <a href="{% url 'voir_panier' %}" class="btn-cancel">
+                <i class="fas fa-arrow-left"></i> Retour au panier
+            </a>
+        </form>
+
+        <div class="security-row">
+            <i class="fas fa-lock"></i>
+            Vos données ne sont jamais partagées avec des tiers
+        </div>
+    </div>
+
+    <!-- ── Récap panier ── -->
+    <div class="recap-card">
+
+        <div class="recap-header">
+            <div class="recap-header-title">Votre commande</div>
+            <span class="recap-count">{{ panier_items|length }}</span>
+        </div>
+
+        <div class="recap-items">
+            {% for item in panier_items %}
+            <div class="recap-item">
+                {% if item.produit.image %}
+                    <img src="{{ item.produit.image.url }}" alt="{{ item.produit.nom }}" class="recap-item-img">
+                {% else %}
+                    <div class="recap-item-img-ph"><i class="fas fa-box"></i></div>
+                {% endif %}
+                <div class="recap-item-info">
+                    <div class="recap-item-name">{{ item.produit.nom }}</div>
+                    <div class="recap-item-qty">Qté : {{ item.quantite }}</div>
+                </div>
+                <div class="recap-item-price">{{ item.sous_total|floatformat:0 }} DA</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="recap-totals">
+            <div class="recap-row">
+                <span class="k">Nombre d'articles</span>
+                <span class="v">{{ panier_items|length }}</span>
+            </div>
+            <div class="recap-total-row">
+                <span class="recap-total-label">Total</span>
+                <span class="recap-total-price">
+                    {{ total|floatformat:0 }}<span class="curr">DA</span>
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

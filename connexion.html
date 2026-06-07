@@ -1,0 +1,169 @@
+{% load static %}  <div class="login-container"></div>
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <img src="{% static 'images/logo.png' %}" alt="TITICEN" class="login-logo">
+            <h2>Espace Entreprise</h2>
+            <p>Connectez-vous pour gérer vos activités</p>
+        </div>
+        
+        <form method="post" class="login-form">
+              {% csrf_token %}
+
+              {% if erreur %}
+              <div style="color: #d9534f; background: #f9ebeb; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; border: 1px solid #ebccd1; text-align: left;">
+                   <i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i> {{ erreur }}
+              </div>
+              {% endif %}
+    
+              <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Email ou Identifiant</label>
+                <input type="text" name="username" placeholder="votre@email.com" required>
+              </div>
+    
+              <div class="form-group">
+                  <label><i class="fas fa-lock"></i> Mot de passe</label>
+                  <input type="password" name="password" placeholder="••••••••" required>
+              </div>
+    
+             <button type="submit" class="btn-login">
+                  Se connecter <i class="fas fa-arrow-right"></i>
+             </button>
+    
+             <div class="login-footer" style="text-align: center;">
+                   <a href="#" class="forgot-password" style="display: block; margin-bottom: 10px;">Mot de passe oublié ?</a>
+    
+                   <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+    
+                   <p style="margin-bottom: 10px;">Pas encore inscrit ?</p>
+    
+                   <a href="{% url 'inscription' %}" class="btn-register-link" style="color: #ff7300; text-decoration: none; font-weight: 700; display: block; margin-bottom: 20px;">
+                          Inscrire mon entreprise
+                   </a>
+    
+                   <a href="{% url 'home' %}" class="btn-back" style="display: inline-block; padding: 10px 20px; background-color: #f4f7f6; color: #001a3d; border-radius: 5px; text-decoration: none; font-size: 0.9rem;">
+                         Retour à l'accueil
+                   </a>
+              </div> 
+            
+       </form>
+    </div>
+</div>
+
+<style>
+    .login-container {
+        /* On réduit le padding en haut de 80px à 30px */
+        padding: 30px 20px; 
+        /* On réduit la hauteur minimale pour éviter de pousser le contenu trop bas */
+        min-height: auto; 
+        display: flex;
+        justify-content: center;
+        align-items: flex-start; /* Aligne en haut plutôt qu'au centre vertical */
+        background: linear-gradient(135deg, #f4f7f9 0%, #e9eff5 100%);
+    }
+
+    .login-card {
+        background: white;
+        width: 100%;
+        max-width: 450px;
+        /* On réduit le padding interne de la carte */
+        padding: 25px 35px; 
+        border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(0, 26, 61, 0.08);
+        text-align: center;
+        /* Ajoute une petite marge en haut pour ne pas coller au bord du navigateur */
+        margin-top: 20px;
+    }
+
+    .login-logo {
+        height: 50px;
+        margin-bottom: 20px;
+    }
+
+    .login-header h2 {
+        color: #001a3d;
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+    }
+
+    .login-header p {
+        color: #666;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        text-align: left;
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #001a3d;
+    }
+
+    .form-group label i {
+        color: #ff7300;
+        margin-right: 5px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 14px;
+        border: 2px solid #edf2f7;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: 0.3s;
+    }
+
+    .form-group input:focus {
+        border-color: #ff7300;
+        outline: none;
+        background: #fffcf9;
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 16px;
+        background: #001a3d;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 10px;
+    }
+
+    .btn-login:hover {
+        background: #ff7300;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 115, 0, 0.3);
+    }
+
+    .login-footer {
+        margin-top: 25px;
+    }
+
+    .forgot-password {
+        color: #666;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .login-footer hr {
+        margin: 20px 0;
+        border: 0;
+        border-top: 1px solid #eee;
+    }
+
+    .btn-register-link {
+        color: #ff7300;
+        text-decoration: none;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}

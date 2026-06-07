@@ -1,0 +1,411 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}TITICEN — La plateforme de référence pour connecter les entreprises algériennes au marché africain.{% endblock %}">
+    <title>{% block title %}TITICEN{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ── VARIABLES ── */
+        :root {
+            --navy:      #001a3d;
+            --navy-deep: #000f26;
+            --orange:    #ff7300;
+            --orange-lt: #ff8f2a;
+            --white:     #ffffff;
+            --off-white: #f7f6f3;
+            --muted:     #8a94a6;
+            --border:    rgba(255,255,255,0.08);
+            --font-display: 'Syne', sans-serif;
+            --font-body:    'DM Sans', sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-body); background: var(--white); color: var(--navy); overflow-x: hidden; }
+        a { text-decoration: none; transition: color .25s, opacity .25s; }
+        img { display: block; max-width: 100%; }
+
+        /* ── TOP BAR ── */
+        .topbar {
+            background: var(--navy-deep);
+            border-bottom: 1px solid var(--border);
+            padding: 0 5vw;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: .8rem;
+            letter-spacing: .02em;
+        }
+        .topbar-contact { display: flex; gap: 24px; color: var(--muted); }
+        .topbar-contact a { color: var(--muted); }
+        .topbar-contact a:hover { color: var(--white); }
+        .topbar-contact i { color: var(--orange); margin-right: 5px; }
+
+        .chip-entreprise {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: rgba(255,115,0,.12); border: 1px solid rgba(255,115,0,.28);
+            color: var(--orange); font-size: .75rem; font-weight: 700;
+            letter-spacing: .04em; padding: 5px 14px; border-radius: 20px;
+            transition: background .2s, border-color .2s;
+        }
+        .chip-entreprise:hover { background: rgba(255,115,0,.22); border-color: rgba(255,115,0,.5); color: var(--orange); }
+        .chip-entreprise i { font-size: .7rem; }
+
+        /* ── HEADER ── */
+        header {
+            position: sticky; top: 0; z-index: 900;
+            background: var(--white); height: 76px; padding: 0 5vw;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 1px 0 rgba(0,0,0,.07), 0 4px 24px rgba(0,0,0,.06);
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .burger {
+            width: 40px; height: 40px; border-radius: 8px; background: var(--navy);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; transition: background .2s;
+        }
+        .burger:hover { background: var(--orange); }
+        .burger i { color: var(--white); font-size: 1.1rem; }
+
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand img { height: 48px; width: auto; }
+        .brand-name {
+            font-family: var(--font-display); font-size: 1.6rem;
+            font-weight: 800; color: var(--navy); letter-spacing: -.02em;
+        }
+        .brand-name span { color: var(--orange); }
+
+        nav { display: flex; align-items: center; gap: 4px; }
+        .nav-link {
+            color: var(--navy); font-weight: 500; font-size: .95rem;
+            padding: 8px 14px; border-radius: 6px;
+            transition: background .2s, color .2s;
+        }
+        .nav-link:hover { background: var(--off-white); color: var(--orange); }
+        .nav-link.active { color: var(--orange); font-weight: 600; }
+
+        .btn-nav-login {
+            color: var(--navy); font-weight: 500; font-size: .9rem;
+            padding: 8px 16px; border-radius: 6px;
+            border: 1px solid rgba(0,26,61,.15);
+            transition: border-color .2s, background .2s;
+        }
+        .btn-nav-login:hover { background: var(--off-white); border-color: rgba(0,26,61,.3); color: var(--navy); }
+
+        .btn-nav-signup {
+            background: var(--navy); color: var(--white);
+            font-weight: 600; font-size: .9rem;
+            padding: 8px 18px; border-radius: 6px;
+            transition: background .2s;
+        }
+        .btn-nav-signup:hover { background: var(--orange); color: var(--white); }
+
+        /* ── SIDE PANEL ── */
+        .overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,.55); z-index: 1800;
+            backdrop-filter: blur(2px);
+        }
+        .side-panel {
+            position: fixed; top: 0; left: 0; height: 100%;
+            width: 0; max-width: 320px;
+            background: var(--navy-deep); z-index: 2000;
+            overflow-x: hidden;
+            transition: width .35s cubic-bezier(.4,0,.2,1);
+            border-right: 1px solid var(--border);
+        }
+        .side-inner {
+            width: 320px; padding: 24px; opacity: 0;
+            transform: translateX(-12px);
+            transition: opacity .25s .1s, transform .25s .1s;
+        }
+        .side-panel.open .side-inner { opacity: 1; transform: translateX(0); }
+        .side-close { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+        .side-brand { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; color: var(--white); }
+        .side-brand span { color: var(--orange); }
+        .close-btn {
+            width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+            border-radius: 6px; background: rgba(255,255,255,.07); color: var(--white);
+            font-size: 1.1rem; cursor: pointer; transition: background .2s;
+        }
+        .close-btn:hover { background: rgba(255,255,255,.15); }
+        .side-section-label {
+            font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+            text-transform: uppercase; color: var(--muted);
+            margin-bottom: 8px; margin-top: 24px;
+            padding-bottom: 8px; border-bottom: 1px solid var(--border);
+        }
+        .side-section-label:first-of-type { margin-top: 0; }
+        .side-link {
+            display: flex; align-items: center; gap: 10px; padding: 10px 8px;
+            color: rgba(255,255,255,.75); font-size: .93rem; border-radius: 6px;
+            transition: background .2s, color .2s;
+        }
+        .side-link i { width: 16px; color: var(--muted); font-size: .9rem; }
+        .side-link:hover { background: rgba(255,255,255,.07); color: var(--white); }
+        .side-link:hover i { color: var(--orange); }
+        .side-link.highlight { color: var(--orange); font-weight: 600; }
+        .side-link.highlight i { color: var(--orange); }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--navy-deep);
+            padding: 80px 5vw 0;
+            border-top: 1px solid var(--border);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            gap: 48px;
+            padding-bottom: 60px;
+        }
+        .footer-brand-name { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--white); margin-bottom: 14px; }
+        .footer-brand-name span { color: var(--orange); }
+        .footer-tagline { color: var(--muted); font-size: .9rem; line-height: 1.7; font-weight: 300; margin-bottom: 24px; }
+        .social-row { display: flex; gap: 10px; }
+        .social-btn {
+            width: 36px; height: 36px; border-radius: 8px;
+            background: rgba(255,255,255,.06);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--muted); font-size: .9rem;
+            transition: background .2s, color .2s, transform .2s;
+        }
+        .social-btn:hover { background: var(--orange); color: var(--white); transform: translateY(-2px); }
+        .footer-col-title { font-family: var(--font-display); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 10px; }
+        .footer-links a { color: rgba(255,255,255,.5); font-size: .9rem; font-weight: 300; transition: color .2s, padding-left .2s; }
+        .footer-links a:hover { color: var(--white); padding-left: 4px; }
+        .footer-contact-item { display: flex; align-items: flex-start; gap: 10px; color: rgba(255,255,255,.5); font-size: .9rem; font-weight: 300; margin-bottom: 12px; }
+        .footer-contact-item i { color: var(--orange); margin-top: 2px; width: 14px; flex-shrink: 0; }
+        .footer-bottom {
+            border-top: 1px solid var(--border); padding: 20px 0;
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: .8rem; color: var(--muted);
+            flex-wrap: wrap; gap: 10px;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1024px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+        @media (max-width: 768px) {
+            .topbar-contact { display: none; }
+            nav { display: none; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; text-align: center; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+<!-- ─── SIDE PANEL ─── -->
+<div id="overlay" class="overlay" onclick="closeNav()"></div>
+<div id="sidePanel" class="side-panel">
+    <div class="side-inner">
+        <div class="side-close">
+            <div class="side-brand">TITI<span>CEN</span></div>
+            <div class="close-btn" onclick="closeNav()"><i class="fas fa-times"></i></div>
+        </div>
+
+        <div class="side-section-label">Mon compte</div>
+        {% if user.is_authenticated %}
+            {% if user.entreprise %}
+                <!-- Utilisateur entreprise -->
+                <a href="{% url 'tableau_bord' %}" class="side-link">
+                    <i class="fas fa-store"></i> Mon tableau de bord
+                </a>
+                <form action="{% url 'logout' %}" method="post" style="display:block;">
+                    {% csrf_token %}
+                    <button type="submit" class="side-link" style="width:100%;background:none;border:none;cursor:pointer;font-family:var(--font-body);text-align:left;">
+                        <i class="fas fa-sign-out-alt" style="width:16px;color:var(--muted);font-size:.9rem;"></i> Déconnexion
+                    </button>
+                </form>
+            {% else %}
+                <!-- Visiteur / acheteur -->
+                <a href="{% url 'tableau_bord_visiteur' %}" class="side-link">
+                    <i class="fas fa-user-circle"></i> Mon espace
+                </a>
+                <form action="{% url 'deconnexion_visiteur' %}" method="post" style="display:block;">
+                    {% csrf_token %}
+                    <button type="submit" class="side-link" style="width:100%;background:none;border:none;cursor:pointer;font-family:var(--font-body);text-align:left;">
+                        <i class="fas fa-sign-out-alt" style="width:16px;color:var(--muted);font-size:.9rem;"></i> Déconnexion
+                    </button>
+                </form>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'connexion_visiteur' %}" class="side-link"><i class="fas fa-sign-in-alt"></i> Se connecter</a>
+            <a href="{% url 'inscription_visiteur' %}" class="side-link"><i class="fas fa-user-plus"></i> S'inscrire</a>
+        {% endif %}
+        {% if not user.is_authenticated or not user.entreprise %}
+            <a href="{% url 'inscription' %}" class="side-link highlight"><i class="fas fa-store"></i> Créer votre boutique</a>
+        {% endif %}
+
+        <div class="side-section-label">Catégories</div>
+        <a href="{% url 'produits_par_cat' 'AGRO' %}" class="side-link"><i class="fas fa-seedling"></i> Agroalimentaire</a>
+        <a href="{% url 'produits_par_cat' 'ELECTRONIQUE' %}" class="side-link"><i class="fas fa-microchip"></i> Électronique</a>
+        <a href="{% url 'produits_par_cat' 'ELEC' %}" class="side-link"><i class="fas fa-plug"></i> Électroménager</a>
+        <a href="{% url 'produits_par_cat' 'COSM' %}" class="side-link"><i class="fas fa-spa"></i> Cosmétiques &amp; beauté</a>
+
+        <div class="side-section-label">Navigation</div>
+        <a href="{% url 'home' %}" class="side-link"><i class="fas fa-house"></i> Accueil</a>
+        <a href="{% url 'marketplace' %}" class="side-link"><i class="fas fa-shopping-bag"></i> Marketplace</a>
+        <a href="{% url 'service' %}" class="side-link"><i class="fas fa-concierge-bell"></i> Services</a>
+        <a href="{% url 'a_propos' %}" class="side-link"><i class="fas fa-info-circle"></i> À propos</a>
+        <a href="{% url 'actualites' %}" class="side-link"><i class="fas fa-newspaper"></i> Actualités</a>
+        <a href="{% url 'faq' %}" class="side-link"><i class="fas fa-circle-question"></i> FAQ</a>
+    </div>
+</div>
+
+<!-- ─── TOP BAR ─── -->
+<div class="topbar">
+    <div class="topbar-contact">
+        <a href="tel:+213562846629"><i class="fas fa-phone"></i>+213 562 84 66 29</a>
+        <a href="mailto:titicen1808@gmail.com"><i class="fas fa-envelope"></i>titicen1808@gmail.com</a>
+    </div>
+    <a href="{% url 'auth_choix' %}" class="chip-entreprise">
+        <i class="fas fa-store"></i>
+        <span>Vous êtes une entreprise ?</span>
+        <i class="fas fa-arrow-right"></i>
+    </a>
+</div>
+
+<!-- ─── HEADER ─── -->
+<header>
+    <div class="header-left">
+        <div class="burger" onclick="openNav()" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+        </div>
+        <a href="{% url 'home' %}" class="brand">
+            <img src="{% static 'images/logo.png' %}" alt="Logo TITICEN">
+            <span class="brand-name">TITI<span>CEN</span></span>
+        </a>
+    </div>
+
+    <nav>
+        <a href="{% url 'home' %}"        class="nav-link {% block nav_home %}{% endblock %}">Accueil</a>
+        <a href="{% url 'marketplace' %}" class="nav-link {% block nav_marketplace %}{% endblock %}">Marketplace</a>
+        <a href="{% url 'service' %}"     class="nav-link {% block nav_service %}{% endblock %}">Services</a>
+        <a href="{% url 'a_propos' %}"    class="nav-link {% block nav_apropos %}{% endblock %}">À propos</a>
+        <a href="{% url 'actualites' %}"  class="nav-link {% block nav_actualites %}{% endblock %}">Actualités</a>
+        <a href="{% url 'faq' %}"         class="nav-link {% block nav_faq %}{% endblock %}">FAQ</a>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:10px;">
+        {% if user.is_authenticated %}
+            {% if user.entreprise %}
+                <!-- Utilisateur entreprise -->
+                <a href="{% url 'tableau_bord' %}" class="btn-nav-login">
+                    <i class="fas fa-store" style="margin-right:5px;font-size:.8rem;"></i>Mon espace
+                </a>
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-nav-login" style="cursor:pointer;background:none;border:1px solid rgba(0,26,61,.15);font-family:var(--font-body);">
+                        Déconnexion
+                    </button>
+                </form>
+            {% else %}
+                <!-- Visiteur / acheteur -->
+                <a href="{% url 'tableau_bord_visiteur' %}" class="btn-nav-login">
+                    <i class="fas fa-user" style="margin-right:5px;font-size:.8rem;"></i>Mon espace
+                </a>
+                <form action="{% url 'deconnexion_visiteur' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-nav-login" style="cursor:pointer;background:none;border:1px solid rgba(0,26,61,.15);font-family:var(--font-body);">
+                        Déconnexion
+                    </button>
+                </form>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'connexion_visiteur' %}" class="btn-nav-login">Connexion</a>
+            <a href="{% url 'inscription_visiteur' %}" class="btn-nav-signup">S'inscrire</a>
+        {% endif %}
+    </div>
+</header>
+
+<!-- ─── CONTENU DE LA PAGE ─── -->
+{% block content %}{% endblock %}
+
+<!-- ─── FOOTER ─── -->
+<footer>
+    <div class="footer-grid">
+        <div>
+            <div class="footer-brand-name">TITI<span>CEN</span></div>
+            <p class="footer-tagline">La plateforme de référence pour connecter l'économie algérienne au reste du continent africain.</p>
+            <div class="social-row">
+                <a href="#" class="social-btn" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-btn" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-btn" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" class="social-btn" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+        <div>
+            <div class="footer-col-title">Marketplace</div>
+            <ul class="footer-links">
+                <li><a href="{% url 'produits_par_cat' 'AGRO' %}">Agroalimentaire</a></li>
+                <li><a href="{% url 'produits_par_cat' 'COSM' %}">Produits de beauté</a></li>
+                <li><a href="{% url 'produits_par_cat' 'ELEC' %}">Électroménager</a></li>
+                <li><a href="{% url 'produits_par_cat' 'ELECTRONIQUE' %}">Électronique</a></li>
+                <li><a href="{% url 'marketplace' %}">Tous les produits</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-col-title">Entreprise</div>
+            <ul class="footer-links">
+                <li><a href="{% url 'a_propos' %}">À propos</a></li>
+                <li><a href="{% url 'entreprise' %}">Devenir partenaire</a></li>
+                <li><a href="{% url 'actualites' %}">Actualités</a></li>
+                <li><a href="{% url 'faq' %}">FAQ</a></li>
+                <li><a href="#">Conditions d'utilisation</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-col-title">Contact</div>
+            <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i><span>Alger, Algérie</span></div>
+            <div class="footer-contact-item">
+                <i class="fas fa-phone"></i>
+                <a href="tel:+213562846629" style="color:inherit;">+213 562 84 66 29</a>
+            </div>
+            <div class="footer-contact-item">
+                <i class="fas fa-envelope"></i>
+                <a href="mailto:contact@titicen.com" style="color:inherit;">contact@titicen.com</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; {% now "Y" %} TITICEN. Tous droits réservés.</span>
+        <span>Conçu et développé en Algérie 🇩🇿</span>
+    </div>
+</footer>
+
+<script>
+    function openNav() {
+        const panel = document.getElementById('sidePanel');
+        panel.style.width = '320px';
+        panel.classList.add('open');
+        document.getElementById('overlay').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+    function closeNav() {
+        const panel = document.getElementById('sidePanel');
+        panel.style.width = '0';
+        panel.classList.remove('open');
+        document.getElementById('overlay').style.display = 'none';
+        document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

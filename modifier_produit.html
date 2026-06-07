@@ -1,0 +1,437 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Modifier — {{ produit.nom }}{% endblock %}
+{% block topbar_title %}Modifier un produit{% endblock %}
+{% block nav_produits %}active{% endblock %}
+
+{% block topbar_actions %}
+    <a href="{% url 'liste_produits' %}" class="btn-ghost">
+        <i class="fas fa-arrow-left"></i> Mes produits
+    </a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 24px;
+        max-width: 1000px;
+    }
+
+    @media (max-width: 900px) { .form-layout { grid-template-columns: 1fr; } }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: .78rem;
+        color: var(--muted);
+        margin-bottom: 28px;
+    }
+    .breadcrumb a { color: var(--muted); text-decoration: none; transition: color .18s; }
+    .breadcrumb a:hover { color: var(--text); }
+    .breadcrumb i { font-size: .6rem; }
+    .breadcrumb .current { color: var(--orange); font-weight: 500; }
+
+    /* ── FORM CARD ── */
+    .form-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 32px;
+    }
+
+    .form-card-title {
+        font-family: var(--font-display);
+        font-size: .85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+        color: var(--muted);
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-card-title i { color: var(--orange); font-size: .9rem; }
+
+    /* ── FIELDS ── */
+    .field-group { margin-bottom: 22px; }
+
+    .field-label {
+        display: block;
+        font-size: .78rem;
+        font-weight: 500;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        margin-bottom: 8px;
+    }
+    .field-label .required { color: var(--orange); margin-left: 2px; }
+
+    .field-input {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: .875rem;
+        transition: border-color .18s ease, box-shadow .18s ease;
+        outline: none;
+        -webkit-appearance: none;
+    }
+    .field-input::placeholder { color: var(--muted); opacity: .6; }
+    .field-input:focus {
+        border-color: var(--orange);
+        box-shadow: 0 0 0 3px rgba(255,107,53,.12);
+    }
+
+    select.field-input {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237A7A7A' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 36px;
+    }
+    select.field-input option { background: var(--surface-2); color: var(--text); }
+
+    textarea.field-input { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+    .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+
+    /* ── IMAGE SECTION ── */
+    .current-image-wrap {
+        width: 100%;
+        aspect-ratio: 4/3;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        position: relative;
+        margin-bottom: 14px;
+    }
+    .current-image-wrap img {
+        width: 100%; height: 100%; object-fit: cover;
+        transition: transform .4s ease;
+    }
+    .current-image-wrap:hover img { transform: scale(1.03); }
+
+    .current-image-overlay {
+        position: absolute; inset: 0;
+        background: rgba(0,0,0,.45);
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; transition: opacity .2s ease;
+        font-size: .8rem; color: white; gap: 6px;
+        backdrop-filter: blur(2px);
+    }
+    .current-image-wrap:hover .current-image-overlay { opacity: 1; }
+
+    .no-image-placeholder {
+        width: 100%;
+        aspect-ratio: 4/3;
+        border-radius: 12px;
+        background: var(--surface-2);
+        border: 1px dashed var(--border);
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        color: var(--muted); gap: 8px;
+        margin-bottom: 14px;
+    }
+    .no-image-placeholder i { font-size: 1.8rem; opacity: .3; }
+    .no-image-placeholder span { font-size: .75rem; }
+
+    /* zone upload nouvelle image */
+    .upload-zone {
+        width: 100%;
+        padding: 18px;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        background: var(--surface-2);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: pointer;
+        position: relative;
+        transition: border-color .18s, background .18s;
+    }
+    .upload-zone:hover { border-color: var(--orange); background: var(--orange-soft); }
+    .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-zone-icon {
+        width: 40px; height: 40px; border-radius: 8px;
+        background: var(--orange-soft); color: var(--orange);
+        display: flex; align-items: center; justify-content: center;
+        font-size: .9rem; flex-shrink: 0; pointer-events: none;
+        transition: background .18s;
+    }
+    .upload-zone:hover .upload-zone-icon { background: rgba(255,107,53,.2); }
+    .upload-zone-text { pointer-events: none; }
+    .upload-zone-label { font-size: .83rem; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+    .upload-zone-sub { font-size: .7rem; color: var(--muted); }
+
+    /* preview nouvelle image */
+    #new-preview {
+        display: none;
+        width: 100%; aspect-ratio: 4/3;
+        border-radius: 12px; object-fit: cover;
+        border: 1px solid var(--orange);
+        margin-bottom: 14px;
+    }
+
+    .image-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 10px; border-radius: 100px;
+        font-size: .68rem; font-weight: 600;
+        background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.3);
+        color: #34d399; margin-bottom: 10px;
+    }
+
+    /* ── MODIFICATION BADGE ── */
+    .product-id-chip {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 6px 14px; border-radius: 100px;
+        background: var(--orange-soft); border: 1px solid rgba(255,107,53,.25);
+        font-size: .75rem; color: var(--orange); font-weight: 500;
+        margin-bottom: 28px;
+    }
+
+    /* ── SUBMIT ── */
+    .submit-row {
+        display: flex; gap: 12px;
+        margin-top: 28px; padding-top: 24px;
+        border-top: 1px solid var(--border);
+    }
+    .btn-submit {
+        flex: 1; padding: 13px 24px;
+        background: var(--orange); color: white;
+        border: none; border-radius: 8px;
+        font-family: var(--font-body); font-size: .875rem; font-weight: 600;
+        cursor: pointer; transition: all .18s ease;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover { background: var(--orange-dark); transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-cancel {
+        padding: 13px 20px;
+        background: transparent; color: var(--muted);
+        border: 1px solid var(--border); border-radius: 8px;
+        font-family: var(--font-body); font-size: .875rem;
+        cursor: pointer; text-decoration: none;
+        transition: all .18s ease;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .btn-cancel:hover { border-color: var(--text); color: var(--text); }
+
+    /* ── DANGER ZONE ── */
+    .danger-zone {
+        background: var(--surface);
+        border: 1px solid rgba(239,68,68,.2);
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-top: 0;
+    }
+    .danger-title {
+        font-size: .78rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: .1em;
+        color: #ef4444; margin-bottom: 10px;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .danger-desc { font-size: .8rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+    .btn-danger {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; padding: 10px;
+        border-radius: 8px; border: 1px solid rgba(239,68,68,.3);
+        background: transparent; color: #ef4444;
+        font-family: var(--font-body); font-size: .82rem; font-weight: 500;
+        cursor: pointer; text-decoration: none;
+        transition: all .18s ease;
+    }
+    .btn-danger:hover { background: rgba(239,68,68,.08); border-color: #ef4444; color: #ef4444; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .form-card  { animation: fadeUp .35s ease .05s both; }
+    .right-col  { animation: fadeUp .35s ease .12s both; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<div class="breadcrumb">
+    <a href="{% url 'tableau_bord' %}">Tableau de bord</a>
+    <i class="fas fa-chevron-right"></i>
+    <a href="{% url 'liste_produits' %}">Mes produits</a>
+    <i class="fas fa-chevron-right"></i>
+    <span class="current">{{ produit.nom }}</span>
+</div>
+
+<!-- Chip produit -->
+<div class="product-id-chip">
+    <i class="fas fa-pen"></i> Modification en cours — {{ produit.nom }}
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<div class="form-layout">
+
+    <!-- Colonne gauche : champs -->
+    <div class="form-card">
+        <div class="form-card-title">
+            <i class="fas fa-pen"></i> Informations du produit
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Nom du produit <span class="required">*</span></label>
+            <input type="text" name="nom" class="field-input"
+                   value="{{ produit.nom }}" required>
+        </div>
+
+        <div class="field-row">
+            <div class="field-group">
+                <label class="field-label">Prix <span class="required">*</span></label>
+                <input type="number" name="prix" class="field-input"
+                       value="{{ produit.prix }}" min="0" step="1" required>
+                <span style="font-size:.72rem;color:var(--muted);margin-top:5px;display:block;">En dinars algériens (DA)</span>
+            </div>
+            <div class="field-group">
+                <label class="field-label">Catégorie <span class="required">*</span></label>
+                <select name="categorie" class="field-input">
+                    <option value="AGRO"        {% if produit.categorie == 'AGRO' %}selected{% endif %}>Agroalimentaire</option>
+                    <option value="COSM"        {% if produit.categorie == 'COSM' %}selected{% endif %}>Produits de beauté</option>
+                    <option value="ELEC"        {% if produit.categorie == 'ELEC' %}selected{% endif %}>Électroménager</option>
+                    <option value="ELECTRONIQUE"{% if produit.categorie == 'ELECTRONIQUE' %}selected{% endif %}>Électronique</option>
+                </select>
+                <span style="font-size:.72rem;color:var(--orange);margin-top:5px;display:block;">
+                    Actuelle : {{ produit.get_categorie_display }}
+                </span>
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Description <span class="required">*</span></label>
+            <textarea name="description" class="field-input" required>{{ produit.description }}</textarea>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Stock disponible <span class="required">*</span></label>
+            <input type="number" name="stock" class="field-input"
+                   value="{{ produit.stock }}" min="0" step="1" required>
+            <span style="font-size:0.72rem;color:var(--muted);margin-top:5px;display:block;">
+                Stock actuel : <strong style="color:var(--text);">{{ produit.stock }} unité{{ produit.stock|pluralize }}</strong>
+                {% if produit.en_stock %}
+                    &nbsp;·&nbsp;<span style="color:#34d399;">En stock</span>
+                {% else %}
+                    &nbsp;·&nbsp;<span style="color:#ef4444;">Rupture de stock</span>
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="submit-row">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-check"></i> Enregistrer les modifications
+            </button>
+            <a href="{% url 'liste_produits' %}" class="btn-cancel">Annuler</a>
+        </div>
+    </div>
+
+    <!-- Colonne droite : image + danger zone -->
+    <div class="right-col" style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Image -->
+        <div class="form-card" style="padding:24px;">
+            <div class="form-card-title">
+                <i class="fas fa-image"></i> Photo du produit
+            </div>
+
+            {% if produit.image %}
+                <div class="image-badge">
+                    <i class="fas fa-circle-check"></i> Image actuelle
+                </div>
+                <div class="current-image-wrap">
+                    <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" id="current-img">
+                    <div class="current-image-overlay">
+                        <i class="fas fa-camera"></i> Remplacer
+                    </div>
+                </div>
+            {% else %}
+                <div class="no-image-placeholder">
+                    <i class="fas fa-image"></i>
+                    <span>Aucune image actuellement</span>
+                </div>
+            {% endif %}
+
+            <!-- Aperçu nouvelle image (caché par défaut) -->
+            <img id="new-preview" alt="Nouvelle image">
+
+            <div class="upload-zone" id="uploadZone">
+                <input type="file" name="image" accept="image/*" id="imageInput">
+                <div class="upload-zone-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-zone-text">
+                    <div class="upload-zone-label" id="uploadLabel">
+                        {% if produit.image %}Remplacer l'image{% else %}Ajouter une image{% endif %}
+                    </div>
+                    <div class="upload-zone-sub">JPG, PNG, WEBP — max 5 Mo</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger zone -->
+        <div class="danger-zone">
+            <div class="danger-title">
+                <i class="fas fa-triangle-exclamation"></i> Zone de danger
+            </div>
+            <p class="danger-desc">
+                La suppression est définitive. Toutes les commandes associées à ce produit seront conservées mais le produit ne sera plus visible sur la marketplace.
+            </p>
+            <a href="{% url 'supprimer_produit' produit.pk %}" class="btn-danger">
+                <i class="fas fa-trash"></i> Supprimer ce produit
+            </a>
+        </div>
+
+    </div>
+</div>
+
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const input      = document.getElementById('imageInput');
+    const newPreview = document.getElementById('new-preview');
+    const currentImg = document.getElementById('current-img');
+    const uploadLabel = document.getElementById('uploadLabel');
+
+    input.addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            // Masquer l'image actuelle, afficher la nouvelle
+            if (currentImg) currentImg.closest('.current-image-wrap').style.display = 'none';
+            document.querySelectorAll('.no-image-placeholder').forEach(el => el.style.display = 'none');
+            document.querySelector('.image-badge') && (document.querySelector('.image-badge').style.display = 'none');
+
+            newPreview.src = e.target.result;
+            newPreview.style.display = 'block';
+            uploadLabel.textContent = file.name;
+        };
+        reader.readAsDataURL(file);
+    });
+</script>
+{% endblock %}

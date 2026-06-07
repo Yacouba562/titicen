@@ -1,0 +1,353 @@
+{% extends 'pages/base_principale.html' %}
+{% load static %}
+
+{% block title %}TITICEN | Actualités{% endblock %}
+{% block meta_description %}TITICEN Actualités — Nouveautés, partenariats et développement du réseau africain.{% endblock %}
+{% block nav_actualites %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: var(--off-white); }
+
+    /* PAGE HERO */
+    .page-hero {
+        background: var(--navy);
+        padding: 80px 5vw 100px;
+        position: relative; overflow: hidden; text-align: center;
+    }
+    .page-hero::before {
+        content: ''; position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+        background-size: 60px 60px;
+    }
+    .page-hero::after {
+        content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+        width: 700px; height: 500px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,115,0,.13) 0%, transparent 65%);
+        pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; }
+    .hero-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: rgba(255,115,0,.12); border: 1px solid rgba(255,115,0,.3);
+        color: var(--orange); font-size: .72rem; font-weight: 700;
+        letter-spacing: .1em; text-transform: uppercase;
+        padding: 6px 16px; border-radius: 20px; margin-bottom: 28px;
+    }
+    .page-hero h1 {
+        font-family: var(--font-display); font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+        font-weight: 800; color: var(--white); line-height: 1.1;
+        letter-spacing: -.03em; margin-bottom: 20px;
+    }
+    .page-hero h1 em { font-style: normal; color: var(--orange); }
+    .hero-sub { font-size: 1rem; color: rgba(255,255,255,.6); line-height: 1.75; font-weight: 300; }
+
+    /* LAYOUT */
+    .actu-layout {
+        max-width: 1200px;
+        margin: 56px auto 80px;
+        padding: 0 5vw;
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 40px;
+        align-items: start;
+    }
+
+    /* ARTICLE FEATURED */
+    .featured-article {
+        background: var(--white);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(0,26,61,.07);
+        margin-bottom: 24px;
+        transition: box-shadow .3s;
+    }
+    .featured-article:hover { box-shadow: 0 12px 36px rgba(0,0,0,.09); }
+
+    .featured-img {
+        height: 280px;
+        background: linear-gradient(135deg, var(--navy) 0%, #002a5c 100%);
+        position: relative;
+        overflow: hidden;
+        display: flex; align-items: flex-end;
+        padding: 28px;
+    }
+    .featured-img::before {
+        content: ''; position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+        background-size: 36px 36px;
+    }
+    .featured-tag {
+        position: relative; z-index: 2;
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--orange); color: var(--white);
+        font-size: .7rem; font-weight: 700; letter-spacing: .06em;
+        text-transform: uppercase; padding: 5px 12px; border-radius: 10px;
+    }
+    .featured-icon {
+        position: absolute; top: 28px; right: 28px; z-index: 2;
+        width: 56px; height: 56px; border-radius: 14px;
+        background: rgba(255,115,0,.15); border: 1px solid rgba(255,115,0,.3);
+        display: flex; align-items: center; justify-content: center;
+    }
+    .featured-icon i { font-size: 1.4rem; color: var(--orange); }
+
+    .featured-body { padding: 28px 32px; }
+    .article-meta {
+        display: flex; align-items: center; gap: 16px;
+        font-size: .75rem; color: var(--muted); margin-bottom: 12px;
+    }
+    .article-meta i { color: var(--orange); margin-right: 4px; font-size: .7rem; }
+    .article-title {
+        font-family: var(--font-display); font-size: 1.4rem;
+        font-weight: 800; color: var(--navy); letter-spacing: -.02em;
+        line-height: 1.2; margin-bottom: 12px;
+    }
+    .article-excerpt { font-size: .92rem; color: #5a6478; line-height: 1.75; font-weight: 300; }
+
+    /* GRILLE ARTICLES */
+    .articles-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    .article-card {
+        background: var(--white);
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(0,26,61,.07);
+        transition: transform .3s, box-shadow .3s;
+    }
+    .article-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,.08); }
+
+    .card-img-strip {
+        height: 120px;
+        background: linear-gradient(135deg, var(--navy-deep) 0%, #001a3d 100%);
+        display: flex; align-items: center; justify-content: center;
+        position: relative; overflow: hidden;
+    }
+    .card-img-strip::before {
+        content: ''; position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+        background-size: 28px 28px;
+    }
+    .card-img-strip i { font-size: 1.8rem; color: rgba(255,115,0,.5); position: relative; z-index: 2; }
+
+    .article-card-body { padding: 18px; }
+    .card-tag {
+        font-size: .65rem; font-weight: 700; letter-spacing: .08em;
+        text-transform: uppercase; color: var(--orange); margin-bottom: 8px;
+    }
+    .card-title {
+        font-family: var(--font-display); font-size: .95rem;
+        font-weight: 700; color: var(--navy); line-height: 1.3;
+        margin-bottom: 8px;
+    }
+    .card-date { font-size: .75rem; color: var(--muted); font-weight: 300; }
+
+    /* COMING SOON OVERLAY sur les cards non disponibles */
+    .card-soon {
+        position: relative;
+    }
+    .card-soon::after {
+        content: 'Bientôt';
+        position: absolute; top: 10px; right: 10px;
+        background: rgba(0,26,61,.7); color: rgba(255,255,255,.6);
+        font-size: .62rem; font-weight: 700; letter-spacing: .06em;
+        text-transform: uppercase; padding: 3px 8px; border-radius: 6px;
+        backdrop-filter: blur(4px);
+    }
+
+    /* SIDEBAR */
+    .sidebar { }
+
+    .sidebar-card {
+        background: var(--white);
+        border-radius: 14px;
+        padding: 22px 20px;
+        border: 1px solid rgba(0,26,61,.07);
+        margin-bottom: 16px;
+    }
+    .sidebar-title {
+        font-family: var(--font-display); font-size: .85rem;
+        font-weight: 700; color: var(--navy); margin-bottom: 16px;
+        padding-bottom: 12px; border-bottom: 1px solid rgba(0,26,61,.07);
+    }
+
+    /* Catégories sidebar */
+    .cat-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .cat-list li a {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: .85rem; color: #5a6478; font-weight: 300;
+        padding: 6px 8px; border-radius: 6px;
+        transition: background .2s, color .2s;
+    }
+    .cat-list li a:hover { background: var(--off-white); color: var(--orange); }
+    .cat-list li a i { font-size: .7rem; color: var(--muted); }
+
+    /* Newsletter sidebar */
+    .newsletter-card { background: var(--navy); }
+    .newsletter-card .sidebar-title { color: var(--white); border-color: rgba(255,255,255,.1); }
+    .newsletter-desc { font-size: .82rem; color: rgba(255,255,255,.5); line-height: 1.6; font-weight: 300; margin-bottom: 16px; }
+    .newsletter-input {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,.15);
+        background: rgba(255,255,255,.07);
+        color: var(--white);
+        font-size: .85rem;
+        font-family: var(--font-body);
+        margin-bottom: 10px;
+        outline: none;
+    }
+    .newsletter-input::placeholder { color: rgba(255,255,255,.3); }
+    .newsletter-input:focus { border-color: rgba(255,115,0,.5); }
+    .btn-subscribe {
+        width: 100%; padding: 10px;
+        background: var(--orange); color: var(--white);
+        font-family: var(--font-display); font-weight: 700; font-size: .85rem;
+        border: none; border-radius: 8px; cursor: pointer;
+        transition: background .2s;
+    }
+    .btn-subscribe:hover { background: var(--orange-lt); }
+
+    /* Réseaux sidebar */
+    .social-sidebar { display: flex; gap: 8px; }
+    .social-s-btn {
+        flex: 1; padding: 8px;
+        border-radius: 8px; border: 1px solid rgba(0,26,61,.1);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--muted); font-size: .9rem;
+        transition: background .2s, color .2s;
+    }
+    .social-s-btn:hover { background: var(--off-white); color: var(--navy); }
+
+    @media (max-width: 1024px) { .actu-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .articles-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="page-hero">
+    <div class="hero-inner">
+        <div class="hero-badge"><i class="fas fa-newspaper"></i> Actualités</div>
+        <h1>Les dernières nouvelles<br>de <em>TITICEN</em></h1>
+        <p class="hero-sub">Suivez l'évolution de la plateforme, nos nouveaux partenariats, l'expansion du réseau africain et les opportunités commerciales pour les entreprises algériennes.</p>
+    </div>
+</section>
+
+<!-- LAYOUT -->
+<div class="actu-layout">
+
+    <!-- CONTENU PRINCIPAL -->
+    <div>
+
+        <!-- ARTICLE À LA UNE -->
+        <div class="featured-article">
+            <div class="featured-img">
+                <div class="featured-icon"><i class="fas fa-rocket"></i></div>
+                <span class="featured-tag"><i class="fas fa-star"></i> À la une</span>
+            </div>
+            <div class="featured-body">
+                <div class="article-meta">
+                    <span><i class="fas fa-calendar"></i> Mai 2026</span>
+                    <span><i class="fas fa-tag"></i> Lancement</span>
+                </div>
+                <div class="article-title">TITICEN est officiellement en ligne — l'Algérie connectée à l'Afrique subsaharienne</div>
+                <p class="article-excerpt">
+                    Après des mois de développement, TITICEN ouvre ses portes aux entreprises algériennes et aux acheteurs africains. La plateforme permet dès aujourd'hui de créer sa boutique, publier ses produits et recevoir des commandes depuis toute l'Afrique. Une première étape concrète vers l'intensification du commerce intra-africain porté par la ZLECAf.
+                </p>
+            </div>
+        </div>
+
+        <!-- GRILLE ARTICLES -->
+        <div class="articles-grid">
+
+            <div class="article-card">
+                <div class="card-img-strip">
+                    <i class="fas fa-globe-africa"></i>
+                </div>
+                <div class="article-card-body">
+                    <div class="card-tag">ZLECAf &amp; Commerce</div>
+                    <div class="card-title">TITICEN et la ZLECAf : même vision, même ambition pour le commerce africain</div>
+                    <div class="card-date"><i class="fas fa-calendar" style="margin-right:4px;color:var(--orange);font-size:.65rem;"></i> Mai 2026</div>
+                </div>
+            </div>
+
+            <div class="article-card">
+                <div class="card-img-strip">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <div class="article-card-body">
+                    <div class="card-tag">Partenariats</div>
+                    <div class="card-title">Premiers partenaires africains : construction du réseau de distribution</div>
+                    <div class="card-date"><i class="fas fa-calendar" style="margin-right:4px;color:var(--orange);font-size:.65rem;"></i> Mai 2026</div>
+                </div>
+            </div>
+
+            <div class="article-card card-soon">
+                <div class="card-img-strip" style="background:linear-gradient(135deg,#0a1f3d,#001228);">
+                    <i class="fas fa-microchip" style="color:rgba(255,255,255,.2);"></i>
+                </div>
+                <div class="article-card-body">
+                    <div class="card-tag" style="color:var(--muted);">Fonctionnalités</div>
+                    <div class="card-title" style="color:var(--muted);">Lancement du module B2B : mise en relation directe entreprises-distributeurs</div>
+                    <div class="card-date">À venir</div>
+                </div>
+            </div>
+
+            <div class="article-card card-soon">
+                <div class="card-img-strip" style="background:linear-gradient(135deg,#0a1f3d,#001228);">
+                    <i class="fas fa-map-marked-alt" style="color:rgba(255,255,255,.2);"></i>
+                </div>
+                <div class="article-card-body">
+                    <div class="card-tag" style="color:var(--muted);">Expansion</div>
+                    <div class="card-title" style="color:var(--muted);">TITICEN s'étend à l'Afrique centrale : Cameroun, RDC et Congo</div>
+                    <div class="card-date">À venir</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <!-- Catégories -->
+        <div class="sidebar-card">
+            <div class="sidebar-title">Catégories</div>
+            <ul class="cat-list">
+                <li><a href="#">Lancement &amp; plateforme <i class="fas fa-chevron-right"></i></a></li>
+                <li><a href="#">ZLECAf &amp; Commerce africain <i class="fas fa-chevron-right"></i></a></li>
+                <li><a href="#">Partenariats <i class="fas fa-chevron-right"></i></a></li>
+                <li><a href="#">Nouvelles fonctionnalités <i class="fas fa-chevron-right"></i></a></li>
+                <li><a href="#">Expansion géographique <i class="fas fa-chevron-right"></i></a></li>
+            </ul>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="sidebar-card newsletter-card">
+            <div class="sidebar-title">Restez informé</div>
+            <p class="newsletter-desc">Recevez les actualités TITICEN et les opportunités commerciales directement dans votre boîte mail.</p>
+            <input type="email" class="newsletter-input" placeholder="Votre adresse email">
+            <button class="btn-subscribe">S'abonner <i class="fas fa-arrow-right" style="margin-left:6px;font-size:.8rem;"></i></button>
+        </div>
+
+        <!-- Réseaux sociaux -->
+        <div class="sidebar-card">
+            <div class="sidebar-title">Suivez-nous</div>
+            <div class="social-sidebar">
+                <a href="#" class="social-s-btn"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-s-btn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-s-btn"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" class="social-s-btn"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

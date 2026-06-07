@@ -1,0 +1,448 @@
+{% extends 'pages/base_principale.html' %}
+{% load static %}
+
+{% block title %}TITICEN | Foire aux questions{% endblock %}
+{% block meta_description %}TITICEN FAQ — Réponses à toutes vos questions sur la plateforme.{% endblock %}
+{% block nav_faq %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: var(--off-white); }
+
+    /* PAGE HERO */
+    .page-hero {
+        background: var(--navy);
+        padding: 80px 5vw 100px;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+    .page-hero::before {
+        content: '';
+        position: absolute; inset: 0;
+        background-image:
+            linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+        background-size: 60px 60px;
+    }
+    .page-hero::after {
+        content: '';
+        position: absolute; top: -100px; left: 50%;
+        transform: translateX(-50%);
+        width: 700px; height: 500px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,115,0,.13) 0%, transparent 65%);
+        pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; }
+    .hero-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: rgba(255,115,0,.12); border: 1px solid rgba(255,115,0,.3);
+        color: var(--orange); font-size: .72rem; font-weight: 700;
+        letter-spacing: .1em; text-transform: uppercase;
+        padding: 6px 16px; border-radius: 20px; margin-bottom: 28px;
+    }
+    .page-hero h1 {
+        font-family: var(--font-display);
+        font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+        font-weight: 800; color: var(--white);
+        line-height: 1.1; letter-spacing: -.03em; margin-bottom: 20px;
+    }
+    .page-hero h1 em { font-style: normal; color: var(--orange); }
+    .hero-sub {
+        font-size: 1rem; color: rgba(255,255,255,.6);
+        line-height: 1.75; font-weight: 300;
+    }
+
+    /* LAYOUT FAQ */
+    .faq-layout {
+        max-width: 860px;
+        margin: 56px auto 80px;
+        padding: 0 5vw;
+    }
+
+    /* CATÉGORIES TABS */
+    .faq-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 36px;
+    }
+    .faq-tab {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 8px 18px; border-radius: 20px;
+        font-size: .82rem; font-weight: 600;
+        border: 1px solid rgba(0,26,61,.12);
+        color: var(--muted);
+        background: var(--white);
+        cursor: pointer;
+        transition: background .2s, border-color .2s, color .2s;
+    }
+    .faq-tab:hover { border-color: var(--orange); color: var(--orange); }
+    .faq-tab.active { background: var(--navy); border-color: var(--navy); color: var(--white); }
+    .faq-tab i { font-size: .78rem; }
+
+    /* GROUPE FAQ */
+    .faq-group { margin-bottom: 40px; }
+    .faq-group-title {
+        font-size: .7rem; font-weight: 700;
+        letter-spacing: .14em; text-transform: uppercase;
+        color: var(--orange); margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(0,26,61,.08);
+    }
+
+    /* ACCORDÉON */
+    .faq-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .faq-item {
+        background: var(--white);
+        border-radius: 12px;
+        border: 1px solid rgba(0,26,61,.07);
+        overflow: hidden;
+        transition: box-shadow .2s;
+    }
+    .faq-item:hover { box-shadow: 0 4px 20px rgba(0,0,0,.07); }
+    .faq-item.open { border-color: rgba(255,115,0,.25); }
+
+    .faq-question {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 16px;
+        padding: 18px 22px;
+        cursor: pointer;
+        user-select: none;
+    }
+    .faq-q-text {
+        font-family: var(--font-display);
+        font-size: .97rem; font-weight: 700;
+        color: var(--navy); line-height: 1.35;
+    }
+    .faq-icon {
+        width: 28px; height: 28px; flex-shrink: 0;
+        border-radius: 50%;
+        background: var(--off-white);
+        border: 1px solid rgba(0,26,61,.08);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--navy); font-size: .75rem;
+        transition: background .2s, transform .3s;
+    }
+    .faq-item.open .faq-icon {
+        background: var(--orange); color: var(--white);
+        border-color: var(--orange);
+        transform: rotate(45deg);
+    }
+
+    .faq-answer {
+        max-height: 0; overflow: hidden;
+        transition: max-height .35s ease, padding .35s ease;
+        padding: 0 22px;
+    }
+    .faq-item.open .faq-answer {
+        max-height: 400px;
+        padding: 0 22px 20px;
+    }
+    .faq-answer p {
+        font-size: .92rem; color: #5a6478;
+        line-height: 1.8; font-weight: 300;
+    }
+
+    /* CTA BAS */
+    .faq-cta {
+        background: var(--navy);
+        border-radius: 20px;
+        padding: 48px 40px;
+        text-align: center;
+        margin-top: 56px;
+        position: relative;
+        overflow: hidden;
+    }
+    .faq-cta::before {
+        content: '';
+        position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+        background-size: 40px 40px;
+    }
+    .faq-cta-inner { position: relative; z-index: 2; }
+    .faq-cta h3 {
+        font-family: var(--font-display); font-size: 1.5rem;
+        font-weight: 800; color: var(--white);
+        letter-spacing: -.02em; margin-bottom: 10px;
+    }
+    .faq-cta p { font-size: .9rem; color: rgba(255,255,255,.55); font-weight: 300; margin-bottom: 24px; }
+    .btn-cta-orange {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--orange); color: var(--white);
+        font-family: var(--font-display); font-weight: 700; font-size: .95rem;
+        padding: 12px 28px; border-radius: 8px;
+        transition: background .2s, transform .2s;
+    }
+    .btn-cta-orange:hover { background: var(--orange-lt); color: var(--white); transform: translateY(-2px); }
+
+    @media (max-width: 768px) { .faq-cta { padding: 36px 24px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="page-hero">
+    <div class="hero-inner">
+        <div class="hero-badge"><i class="fas fa-question-circle"></i> Foire aux questions</div>
+        <h1>Tout ce que vous devez<br>savoir sur <em>TITICEN</em></h1>
+        <p class="hero-sub">Vous avez une question ? Consultez nos réponses ci-dessous. Si vous ne trouvez pas ce que vous cherchez, contactez-nous directement.</p>
+    </div>
+</section>
+
+<!-- FAQ -->
+<div class="faq-layout">
+
+    <!-- TABS -->
+    <div class="faq-tabs">
+        <div class="faq-tab active" onclick="filterFaq('all', this)">
+            <i class="fas fa-th"></i> Toutes
+        </div>
+        <div class="faq-tab" onclick="filterFaq('general', this)">
+            <i class="fas fa-info-circle"></i> Général
+        </div>
+        <div class="faq-tab" onclick="filterFaq('entreprise', this)">
+            <i class="fas fa-store"></i> Entreprises
+        </div>
+        <div class="faq-tab" onclick="filterFaq('acheteur', this)">
+            <i class="fas fa-shopping-bag"></i> Acheteurs
+        </div>
+        <div class="faq-tab" onclick="filterFaq('commande', this)">
+            <i class="fas fa-box"></i> Commandes
+        </div>
+    </div>
+
+    <!-- GROUPE GÉNÉRAL -->
+    <div class="faq-group" data-category="general">
+        <div class="faq-group-title">Questions générales</div>
+        <div class="faq-list">
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Qu'est-ce que TITICEN ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>TITICEN est une plateforme digitale algérienne qui connecte les entreprises algériennes aux marchés de l'Afrique subsaharienne. Les entreprises créent leur boutique en ligne, publient leurs produits, et TITICEN assure la promotion auprès des acheteurs africains — consommateurs et grossistes.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">TITICEN est-il gratuit ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>La création de boutique et la publication de produits sur TITICEN sont entièrement gratuites. Nous croyons que chaque entreprise algérienne mérite d'accéder au marché africain, quelle que soit sa taille.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Dans quels pays TITICEN est-il actif ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>TITICEN est accessible depuis l'ensemble des 54 pays africains. Nous concentrons actuellement nos efforts marketing sur l'Afrique de l'Ouest et le Sahel (Sénégal, Mali, Côte d'Ivoire, Burkina Faso) ainsi que les grands bassins de consommation comme le Nigeria et le Ghana.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- GROUPE ENTREPRISES -->
+    <div class="faq-group" data-category="entreprise">
+        <div class="faq-group-title">Pour les entreprises algériennes</div>
+        <div class="faq-list">
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Comment créer ma boutique sur TITICEN ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>Cliquez sur "Créer ma boutique" en haut de la page. Renseignez vos informations d'entreprise (nom, catégorie, registre de commerce, NIF) et créez votre compte. Votre boutique est en ligne immédiatement et vous pouvez commencer à publier vos produits depuis votre tableau de bord.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Quels documents sont nécessaires pour s'inscrire ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>Vous avez besoin de votre numéro de registre de commerce (RC) et de votre NIF (Numéro d'Identification Fiscale). Ces informations permettent de vérifier la légitimité de votre entreprise et de renforcer la confiance des acheteurs africains.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Comment gérer mes commandes ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>Depuis votre tableau de bord entreprise, vous avez accès à la liste de toutes vos commandes avec le nom et le contact de l'acheteur. Vous pouvez suivre leur statut (en attente, livré, annulé) et les mettre à jour en temps réel.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Quelles catégories de produits puis-je publier ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>TITICEN couvre actuellement quatre secteurs : Agroalimentaire, Produits cosmétiques et de beauté, Électroménager, et Électronique. D'autres secteurs seront ajoutés prochainement en fonction de la demande des marchés africains.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- GROUPE ACHETEURS -->
+    <div class="faq-group" data-category="acheteur">
+        <div class="faq-group-title">Pour les acheteurs africains</div>
+        <div class="faq-list">
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Dois-je créer un compte pour commander ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>Vous pouvez passer une commande directe sans compte en renseignant simplement votre nom et numéro de téléphone. Créer un compte visiteur vous permet de suivre l'historique de vos commandes depuis votre espace personnel.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Les vendeurs sont-ils vérifiés ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>Oui. Chaque entreprise inscrite sur TITICEN fournit son registre de commerce et son NIF algérien lors de l'inscription. Ces informations sont vérifiables et garantissent que vous traitez avec une entreprise légalement constituée en Algérie.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- GROUPE COMMANDES -->
+    <div class="faq-group" data-category="commande">
+        <div class="faq-group-title">Commandes &amp; livraison</div>
+        <div class="faq-list">
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Comment fonctionne la livraison ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>La livraison est organisée directement entre l'entreprise algérienne et l'acheteur. Une fois votre commande confirmée, le vendeur vous contacte via le numéro de téléphone renseigné pour convenir des modalités d'expédition et de paiement.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Puis-je annuler une commande ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>Contactez directement l'entreprise via les coordonnées fournies dans la confirmation de commande. Les conditions d'annulation dépendent de chaque vendeur. TITICEN peut servir d'intermédiaire en cas de litige — contactez-nous à contact@titicen.com.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <div class="faq-q-text">Les prix sont-ils en DZD ou en devises africaines ?</div>
+                    <div class="faq-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="faq-answer">
+                    <p>Les prix affichés sur TITICEN sont en Dinars Algériens (DZD). La conversion dans votre devise locale et les modalités de paiement sont convenues directement avec l'entreprise lors de la finalisation de la commande.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CTA CONTACT -->
+    <div class="faq-cta">
+        <div class="faq-cta-inner">
+            <h3>Vous n'avez pas trouvé votre réponse ?</h3>
+            <p>Notre équipe vous répond sous 24h.</p>
+
+            {% if messages %}
+                {% for msg in messages %}
+                    <div style="background:{% if 'bien' in msg.message %}rgba(39,174,96,.15){% else %}rgba(231,76,60,.15){% endif %};
+                                border:1px solid {% if 'bien' in msg.message %}#27ae60{% else %}#e74c3c{% endif %};
+                                color:{% if 'bien' in msg.message %}#27ae60{% else %}#e74c3c{% endif %};
+                                padding:12px 16px; border-radius:8px; margin-bottom:20px;
+                                font-size:.88rem; font-weight:500;">
+                        {{ msg }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'contact_faq' %}" style="text-align:left;">
+                {% csrf_token %}
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                    <div>
+                        <label style="font-size:.75rem;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:6px;">Nom</label>
+                        <input type="text" name="nom" required placeholder="Votre nom"
+                            style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:var(--white);font-family:var(--font-body);font-size:.88rem;outline:none;">
+                    </div>
+                    <div>
+                        <label style="font-size:.75rem;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:6px;">Email</label>
+                        <input type="email" name="email" required placeholder="votre@email.com"
+                            style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:var(--white);font-family:var(--font-body);font-size:.88rem;outline:none;">
+                    </div>
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="font-size:.75rem;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:6px;">Sujet</label>
+                    <input type="text" name="sujet" placeholder="Votre question en une phrase"
+                        style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:var(--white);font-family:var(--font-body);font-size:.88rem;outline:none;">
+                </div>
+                <div style="margin-bottom:20px;">
+                    <label style="font-size:.75rem;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:6px;">Message</label>
+                    <textarea name="message" required rows="4" placeholder="Décrivez votre question..."
+                        style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:var(--white);font-family:var(--font-body);font-size:.88rem;outline:none;resize:vertical;"></textarea>
+                </div>
+                <button type="submit" class="btn-cta-orange" style="width:100%;justify-content:center;border:none;cursor:pointer;font-family:var(--font-display);">
+                    <i class="fas fa-paper-plane"></i> Envoyer le message
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleFaq(item) {
+        const isOpen = item.classList.contains('open');
+        // Ferme tous les items ouverts
+        document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+        // Ouvre celui cliqué si ce n'était pas déjà ouvert
+        if (!isOpen) item.classList.add('open');
+    }
+
+    function filterFaq(category, tab) {
+        // Mise à jour des tabs
+        document.querySelectorAll('.faq-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        // Affichage des groupes
+        document.querySelectorAll('.faq-group').forEach(group => {
+            if (category === 'all' || group.dataset.category === category) {
+                group.style.display = 'block';
+            } else {
+                group.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

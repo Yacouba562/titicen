@@ -1,0 +1,257 @@
+{% extends 'pages/base_principale.html' %}
+{% load static %}
+
+{% block title %}TITICEN | À propos{% endblock %}
+{% block meta_description %}TITICEN — Notre histoire, notre vision et l'équipe qui connecte l'Algérie à l'Afrique subsaharienne.{% endblock %}
+{% block nav_apropos %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: var(--white); }
+    :root { --navy-mid: #002a5c; --border-light: rgba(0,0,0,0.08); }
+
+    /* ── PAGE HERO ── */
+    .page-hero { background: var(--navy); padding: 80px 5vw 90px; position: relative; overflow: hidden; }
+    .page-hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; }
+    .page-hero::after { content: ''; position: absolute; top: -100px; right: -60px; width: 550px; height: 550px; border-radius: 50%; background: radial-gradient(circle, rgba(255,115,0,.16) 0%, transparent 68%); pointer-events: none; }
+    .hero-inner { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 1200px; margin: 0 auto; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,115,0,.12); border: 1px solid rgba(255,115,0,.3); color: var(--orange); font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 22px; }
+    .hero-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -.03em; color: var(--white); line-height: 1.1; margin-bottom: 20px; }
+    .hero-title em { font-style: normal; color: var(--orange); }
+    .hero-desc { color: rgba(255,255,255,.6); font-size: 1rem; font-weight: 300; line-height: 1.8; }
+    .hero-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .hero-num-card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 24px 20px; transition: background .2s; }
+    .hero-num-card:hover { background: rgba(255,255,255,.08); }
+    .hero-num { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--white); letter-spacing: -.03em; line-height: 1; }
+    .hero-num span { color: var(--orange); }
+    .hero-num-label { font-size: .78rem; color: rgba(255,255,255,.5); margin-top: 6px; font-weight: 300; line-height: 1.4; }
+
+    /* ── SECTIONS ── */
+    .section { padding: 100px 5vw; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); margin-bottom: 12px; }
+    .section-title { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; color: var(--navy); letter-spacing: -.02em; line-height: 1.15; margin-bottom: 20px; }
+    .section-title em { font-style: normal; color: var(--orange); }
+    .section-lead { font-size: 1rem; color: #5a6478; font-weight: 300; line-height: 1.8; max-width: 680px; }
+
+    /* ── HISTOIRE ── */
+    .history-section { background: var(--off-white); }
+    .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-top: 56px; }
+    .route-card { background: var(--navy); border-radius: 20px; padding: 36px; position: relative; overflow: hidden; }
+    .route-card::before { content: ''; position: absolute; top: -60px; right: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255,115,0,.2) 0%, transparent 70%); }
+    .route-title { font-family: var(--font-display); font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--orange); margin-bottom: 24px; }
+    .route-step { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+    .route-step:last-child { margin-bottom: 0; }
+    .route-dot-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .route-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+    .route-line { width: 2px; flex: 1; background: rgba(255,115,0,.25); min-height: 24px; margin-top: 4px; }
+    .route-step:last-child .route-line { display: none; }
+    .route-place { font-size: .9rem; font-weight: 600; color: var(--white); margin-bottom: 2px; }
+    .route-note { font-size: .75rem; color: rgba(255,255,255,.45); font-weight: 300; }
+    .history-text { font-size: .96rem; color: #4a5568; line-height: 1.85; font-weight: 300; margin-bottom: 20px; }
+    .history-text strong { color: var(--navy); font-weight: 600; }
+    .history-quote { border-left: 3px solid var(--orange); padding: 16px 20px; background: rgba(255,115,0,.05); border-radius: 0 8px 8px 0; margin-top: 28px; }
+    .history-quote p { font-style: italic; font-size: .94rem; color: var(--navy); line-height: 1.7; font-weight: 400; }
+    .history-quote cite { display: block; margin-top: 10px; font-size: .78rem; color: var(--muted); font-style: normal; }
+
+    /* ── ZLECAf ── */
+    .zlecaf-section { background: var(--white); }
+    .zlecaf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-top: 56px; }
+    .zlecaf-stats { display: flex; flex-direction: column; gap: 16px; }
+    .zlecaf-stat-row { display: flex; align-items: center; gap: 20px; padding: 20px 24px; border: 1px solid var(--border-light); border-radius: 12px; background: var(--off-white); transition: border-color .2s, transform .2s; }
+    .zlecaf-stat-row:hover { border-color: var(--orange); transform: translateX(4px); }
+    .zlecaf-stat-icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(255,115,0,.1); display: flex; align-items: center; justify-content: center; color: var(--orange); font-size: 1rem; flex-shrink: 0; }
+    .zlecaf-stat-num { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; color: var(--navy); letter-spacing: -.02em; line-height: 1; }
+    .zlecaf-stat-label { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+    .zlecaf-text { font-size: .96rem; color: #4a5568; line-height: 1.85; font-weight: 300; margin-bottom: 20px; }
+    .zlecaf-text strong { color: var(--navy); font-weight: 600; }
+    .vision-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,115,0,.08); border: 1px solid rgba(255,115,0,.2); color: var(--orange); font-size: .82rem; font-weight: 600; padding: 8px 16px; border-radius: 100px; margin-top: 8px; }
+
+    /* ── VALEURS ── */
+    .values-section { background: var(--navy); }
+    .values-section .section-title { color: var(--white); }
+    .values-section .section-lead { color: rgba(255,255,255,.55); }
+    .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 56px; }
+    .value-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 32px 28px; transition: background .2s, border-color .2s, transform .2s; }
+    .value-card:hover { background: rgba(255,255,255,.07); border-color: rgba(255,115,0,.3); transform: translateY(-3px); }
+    .value-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(255,115,0,.12); display: flex; align-items: center; justify-content: center; color: var(--orange); font-size: 1.1rem; margin-bottom: 20px; }
+    .value-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 10px; }
+    .value-desc { font-size: .88rem; color: rgba(255,255,255,.5); line-height: 1.7; font-weight: 300; }
+
+    /* ── ÉQUIPE ── */
+    .team-section { background: var(--off-white); }
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 56px; }
+    .team-card { background: var(--white); border: 1px solid var(--border-light); border-radius: 18px; overflow: hidden; transition: transform .3s, box-shadow .3s, border-color .3s; }
+    .team-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,.09); border-color: var(--orange); }
+    .team-avatar-wrap { height: 200px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .team-avatar-initials { font-family: var(--font-display); font-size: 3rem; font-weight: 800; color: rgba(255,255,255,.15); letter-spacing: -.04em; user-select: none; }
+    .team-avatar-icon { position: absolute; bottom: 0; right: 0; width: 56px; height: 56px; border-radius: 50% 0 0 0; background: var(--orange); display: flex; align-items: center; justify-content: center; color: var(--white); font-size: 1.1rem; }
+    .team-card:nth-child(1) .team-avatar-wrap { background: linear-gradient(135deg, #001a3d 0%, #002a5c 100%); }
+    .team-card:nth-child(2) .team-avatar-wrap { background: linear-gradient(135deg, #0d2137 0%, #1a3a5c 100%); }
+    .team-card:nth-child(3) .team-avatar-wrap { background: linear-gradient(135deg, #1a0d00 0%, #3d1f00 100%); }
+    .team-card:nth-child(4) .team-avatar-wrap { background: linear-gradient(135deg, #0d1a0d 0%, #1a3d1a 100%); }
+    .team-body { padding: 22px 22px 24px; }
+    .team-name { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .team-role { font-size: .78rem; font-weight: 600; color: var(--orange); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+    .team-desc { font-size: .83rem; color: #5a6478; line-height: 1.6; font-weight: 300; }
+    .team-divider { height: 1px; background: var(--border-light); margin: 14px 0; }
+    .team-country { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); }
+    .team-country i { color: var(--orange); font-size: .7rem; }
+
+    /* ── CTA ── */
+    .cta-band { background: var(--orange); padding: 72px 5vw; text-align: center; position: relative; overflow: hidden; }
+    .cta-band::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, transparent, transparent 30px, rgba(255,255,255,.04) 30px, rgba(255,255,255,.04) 31px); }
+    .cta-band-content { position: relative; z-index: 1; }
+    .cta-band h2 { font-family: var(--font-display); font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; color: var(--white); margin-bottom: 14px; letter-spacing: -.02em; }
+    .cta-band p { color: rgba(255,255,255,.8); font-size: 1.02rem; margin-bottom: 36px; font-weight: 300; }
+    .btn-cta-white { display: inline-flex; align-items: center; gap: 8px; background: var(--white); color: var(--orange); font-family: var(--font-display); font-weight: 700; font-size: 1rem; padding: 14px 32px; border-radius: 8px; transition: transform .2s, box-shadow .2s; }
+    .btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.2); color: var(--orange); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) { .team-grid { grid-template-columns: 1fr 1fr; } .values-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 1024px) { .history-grid, .zlecaf-grid, .hero-inner { grid-template-columns: 1fr; gap: 48px; } .hero-numbers { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 768px) { .team-grid { grid-template-columns: 1fr; } .values-grid { grid-template-columns: 1fr; } }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    .team-card:nth-child(1) { animation: fadeUp .4s ease .05s both; }
+    .team-card:nth-child(2) { animation: fadeUp .4s ease .12s both; }
+    .team-card:nth-child(3) { animation: fadeUp .4s ease .19s both; }
+    .team-card:nth-child(4) { animation: fadeUp .4s ease .26s both; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="page-hero">
+    <div class="hero-inner">
+        <div>
+            <div class="hero-eyebrow"><i class="fas fa-globe-africa"></i> Notre histoire &amp; vision</div>
+            <h1 class="hero-title">L'Algérie au cœur<br>du commerce <em>africain</em></h1>
+            <p class="hero-desc">TITICEN est né d'une conviction : l'Algérie a tous les atouts pour devenir une porte d'entrée majeure vers le marché africain. Nous construisons le pont numérique entre les entreprises algériennes et les 1,3 milliard de consommateurs du continent.</p>
+        </div>
+        <div class="hero-numbers">
+            <div class="hero-num-card"><div class="hero-num">54<span>+</span></div><div class="hero-num-label">Pays africains dans notre périmètre de vision</div></div>
+            <div class="hero-num-card"><div class="hero-num">1,3<span>Md</span></div><div class="hero-num-label">Consommateurs potentiels sur le continent</div></div>
+            <div class="hero-num-card"><div class="hero-num">4</div><div class="hero-num-label">Secteurs stratégiques couverts dès le lancement</div></div>
+            <div class="hero-num-card"><div class="hero-num">100<span>%</span></div><div class="hero-num-label">Algérien — fondé, développé et opéré depuis Alger</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- HISTOIRE TRANSSAHARIENNE -->
+<section class="section history-section">
+    <div class="section-inner">
+        <div class="section-eyebrow">Notre héritage</div>
+        <h2 class="section-title">Une route qui traverse<br>les <em>siècles</em></h2>
+        <p class="section-lead">TITICEN s'inscrit dans une longue tradition d'échanges entre le nord et le sud du continent, héritière de la route transsaharienne.</p>
+        <div class="history-grid">
+            <div>
+                <div class="route-card">
+                    <div class="route-title">La route transsaharienne — version digitale</div>
+                    <div class="route-step">
+                        <div class="route-dot-wrap"><div class="route-dot"></div><div class="route-line"></div></div>
+                        <div><div class="route-place">🇩🇿 Alger · Oran · Constantine</div><div class="route-note">Pôles industriels et agroalimentaires algériens</div></div>
+                    </div>
+                    <div class="route-step">
+                        <div class="route-dot-wrap"><div class="route-dot"></div><div class="route-line"></div></div>
+                        <div><div class="route-place">🏜️ Plateforme TITICEN</div><div class="route-note">Le Sahara numérique — sans caravanes ni frontières</div></div>
+                    </div>
+                    <div class="route-step">
+                        <div class="route-dot-wrap"><div class="route-dot"></div><div class="route-line"></div></div>
+                        <div><div class="route-place">🇸🇳 Dakar · 🇨🇮 Abidjan · 🇲🇱 Bamako</div><div class="route-note">Marchés ouest-africains, grossistes &amp; consommateurs</div></div>
+                    </div>
+                    <div class="route-step">
+                        <div class="route-dot-wrap"><div class="route-dot"></div><div class="route-line"></div></div>
+                        <div><div class="route-place">🇳🇬 Lagos · 🇬🇭 Accra · 🇨🇲 Douala</div><div class="route-note">Hubs économiques d'Afrique centrale et orientale</div></div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <p class="history-text">Pendant des siècles, la <strong>route transsaharienne</strong> fut l'une des artères commerciales les plus importantes du monde. Des caravanes chargées d'or, de sel, d'épices et de tissus traversaient le Sahara pour relier les cités méditerranéennes aux royaumes d'Afrique subsaharienne.</p>
+                <p class="history-text">L'Algérie était au cœur de ces échanges. Alger, Tlemcen et les oasis sahariennes servaient de relais indispensables, tissant des liens économiques et culturels profonds avec le sud du continent.</p>
+                <p class="history-text"><strong>TITICEN réactive cette tradition</strong> pour le XXIᵉ siècle. Le Sahara n'est plus un obstacle — c'est une fibre optique. Nous remplaçons les caravanes par des catalogues numériques, les comptoirs par des boutiques en ligne, et les mois de voyage par quelques clics.</p>
+                <div class="history-quote">
+                    <p>« Le commerce transsaharien n'a pas disparu, il a attendu sa révolution numérique. TITICEN en est l'héritier. »</p>
+                    <cite>— Vision fondatrice de TITICEN</cite>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ZLECAf -->
+<section class="section zlecaf-section">
+    <div class="section-inner">
+        <div class="section-eyebrow">Alignement stratégique</div>
+        <h2 class="section-title">TITICEN &amp; la <em>ZLECAf</em> :<br>une vision commune</h2>
+        <p class="section-lead">La Zone de Libre-Échange Continentale Africaine est l'accord commercial le plus ambitieux du continent. TITICEN est l'outil digital qui permet aux PME algériennes d'en tirer parti concrètement.</p>
+        <div class="zlecaf-grid">
+            <div>
+                <p class="zlecaf-text">Entrée en vigueur en 2021, la <strong>ZLECAf</strong> réunit 54 nations africaines dans un marché commun représentant <strong>1,3 milliard de consommateurs</strong> et un PIB combiné de 3 400 milliards de dollars.</p>
+                <p class="zlecaf-text">Les projections de la Commission Économique des Nations Unies pour l'Afrique sont éloquentes : la ZLECAf pourrait accroître le commerce intra-africain de <strong>45 % d'ici 2045</strong>. L'agroalimentaire serait le secteur le plus bénéficiaire avec une hausse de 60 % — exactement le cœur de métier de nombreuses entreprises algériennes.</p>
+                <p class="zlecaf-text">Pourtant, cet accord reste hors de portée de la plupart des PME. <strong>C'est précisément là qu'intervient TITICEN.</strong> Nous sommes l'interface opérationnelle de la ZLECAf pour les entreprises algériennes.</p>
+                <div class="vision-pill"><i class="fas fa-handshake"></i> Dans l'esprit de l'Agenda 2063 de l'Union Africaine</div>
+            </div>
+            <div class="zlecaf-stats">
+                <div class="zlecaf-stat-row"><div class="zlecaf-stat-icon"><i class="fas fa-globe-africa"></i></div><div><div class="zlecaf-stat-num">54 nations</div><div class="zlecaf-stat-label">réunies dans le marché commun ZLECAf</div></div></div>
+                <div class="zlecaf-stat-row"><div class="zlecaf-stat-icon"><i class="fas fa-chart-line"></i></div><div><div class="zlecaf-stat-num">+45 %</div><div class="zlecaf-stat-label">de hausse du commerce intra-africain projetée d'ici 2045 (CEA-ONU)</div></div></div>
+                <div class="zlecaf-stat-row"><div class="zlecaf-stat-icon"><i class="fas fa-seedling"></i></div><div><div class="zlecaf-stat-num">+60 %</div><div class="zlecaf-stat-label">de croissance prévue pour l'agroalimentaire intra-africain</div></div></div>
+                <div class="zlecaf-stat-row"><div class="zlecaf-stat-icon"><i class="fas fa-coins"></i></div><div><div class="zlecaf-stat-num">208 Md$</div><div class="zlecaf-stat-label">d'échanges intra-africains en 2024, en hausse de 7,7 % (Afreximbank)</div></div></div>
+                <div class="zlecaf-stat-row"><div class="zlecaf-stat-icon"><i class="fas fa-store"></i></div><div><div class="zlecaf-stat-num">4/5 entrepreneurs</div><div class="zlecaf-stat-label">africains estiment que la ZLECAf aura un impact positif sur leur activité</div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VALEURS -->
+<section class="section values-section">
+    <div class="section-inner">
+        <div class="section-eyebrow" style="color:var(--orange);">Ce qui nous guide</div>
+        <h2 class="section-title">Nos valeurs</h2>
+        <p class="section-lead">Trois principes fondateurs qui orientent chacune de nos décisions.</p>
+        <div class="values-grid">
+            <div class="value-card"><div class="value-icon"><i class="fas fa-bridge"></i></div><div class="value-title">Connexion authentique</div><p class="value-desc">Nous croyons que les liens économiques les plus durables se construisent sur la confiance et la transparence. TITICEN met en contact direct les producteurs et les acheteurs.</p></div>
+            <div class="value-card"><div class="value-icon"><i class="fas fa-flag"></i></div><div class="value-title">Fierté algérienne</div><p class="value-desc">Nos produits sont algériens, notre équipe est algérienne, nos serveurs sont en Algérie. Nous portons l'image d'un pays capable d'innover et d'exporter vers le reste du continent.</p></div>
+            <div class="value-card"><div class="value-icon"><i class="fas fa-users"></i></div><div class="value-title">Croissance partagée</div><p class="value-desc">Notre succès se mesure au succès de nos partenaires. Chaque entreprise qui grandit grâce à TITICEN, chaque acheteur africain qui accède à un produit de qualité — c'est notre vraie performance.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- ÉQUIPE -->
+<section class="section team-section">
+    <div class="section-inner">
+        <div class="section-eyebrow">Les visages de TITICEN</div>
+        <h2 class="section-title">L'équipe qui construit<br>le <em>pont</em></h2>
+        <p class="section-lead">Une équipe pluridisciplinaire et panafricaine, réunie autour d'une conviction commune : le commerce algéro-africain n'attend que sa révolution numérique.</p>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-avatar-wrap"><div class="team-avatar-initials">F&amp;R</div><div class="team-avatar-icon"><i class="fas fa-rocket"></i></div></div>
+                <div class="team-body"><div class="team-name">À compléter</div><div class="team-role">Fondateur &amp; Responsable</div><p class="team-desc">Porteur de la vision TITICEN depuis les origines. Pilote la stratégie globale, la technologie et le développement de la plateforme.</p><div class="team-divider"></div><div class="team-country"><i class="fas fa-map-marker-alt"></i> Alger, Algérie</div></div>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar-wrap"><div class="team-avatar-initials">DS</div><div class="team-avatar-icon"><i class="fas fa-chess"></i></div></div>
+                <div class="team-body"><div class="team-name">À compléter</div><div class="team-role">Directeur de Stratégie</div><p class="team-desc">Définit le positionnement et le modèle économique de TITICEN. Analyse les marchés africains et identifie les opportunités de croissance prioritaires.</p><div class="team-divider"></div><div class="team-country"><i class="fas fa-map-marker-alt"></i> Alger, Algérie</div></div>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar-wrap"><div class="team-avatar-initials">DA</div><div class="team-avatar-icon"><i class="fas fa-globe-africa"></i></div></div>
+                <div class="team-body"><div class="team-name">À compléter</div><div class="team-role">Directeur Afrique</div><p class="team-desc">Développe les partenariats et la présence de TITICEN en Afrique subsaharienne. Anime le réseau d'acheteurs, distributeurs et grossistes sur le terrain.</p><div class="team-divider"></div><div class="team-country"><i class="fas fa-map-marker-alt"></i> Afrique subsaharienne</div></div>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar-wrap"><div class="team-avatar-initials">DC</div><div class="team-avatar-icon"><i class="fas fa-handshake"></i></div></div>
+                <div class="team-body"><div class="team-name">À compléter</div><div class="team-role">Directrice Commerciale &amp; Coordinatrice Algérie</div><p class="team-desc">Accompagne les entreprises algériennes dans leur onboarding et leur développement sur la plateforme. Garantit la qualité du catalogue et la relation partenaires.</p><div class="team-divider"></div><div class="team-country"><i class="fas fa-map-marker-alt"></i> Alger, Algérie</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+    <div class="cta-band-content">
+        <h2>Rejoignez le mouvement TITICEN</h2>
+        <p>Que vous soyez une entreprise algérienne qui veut exporter ou un acheteur africain qui cherche des produits de qualité — votre place est ici.</p>
+        <a href="{% url 'inscription' %}" class="btn-cta-white">Créer ma boutique <i class="fas fa-arrow-right"></i></a>
+    </div>
+</section>
+
+{% endblock %}

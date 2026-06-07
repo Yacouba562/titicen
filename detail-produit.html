@@ -1,0 +1,299 @@
+{% extends 'pages/base_principale.html' %}
+{% load static %}
+
+{% block title %}TITICEN | {{ produit.nom }}{% endblock %}
+{% block meta_description %}{{ produit.description|truncatechars:150 }}{% endblock %}
+{% block nav_marketplace %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: var(--off-white); }
+
+    /* ── BOUTON PANIER DANS TOPBAR ACTIONS ── */
+    .cart-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--off-white); border: 1px solid rgba(0,26,61,.12);
+        color: var(--navy); font-weight: 500; font-size: .9rem;
+        padding: 8px 16px; border-radius: 6px;
+        transition: background .2s, border-color .2s;
+    }
+    .cart-btn:hover { background: #ece9e4; border-color: rgba(0,26,61,.2); color: var(--navy); }
+    .cart-count { background: var(--orange); color: var(--white); font-size: .7rem; font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb {
+        padding: 14px 5vw; background: var(--white);
+        border-bottom: 1px solid rgba(0,26,61,.07);
+        display: flex; align-items: center; gap: 8px;
+        font-size: .82rem; color: var(--muted);
+    }
+    .breadcrumb a { color: var(--muted); transition: color .2s; }
+    .breadcrumb a:hover { color: var(--orange); }
+    .breadcrumb i { font-size: .65rem; }
+    .breadcrumb .current { color: var(--navy); font-weight: 500; }
+
+    /* ── LAYOUT PRODUIT ── */
+    .product-section {
+        max-width: 1200px; margin: 48px auto;
+        padding: 0 5vw;
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 56px; align-items: start;
+    }
+
+    /* ── IMAGE ── */
+    .image-col { position: sticky; top: 104px; }
+    .main-image-wrap { border-radius: 20px; overflow: hidden; background: var(--white); border: 1px solid rgba(0,26,61,.07); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+    .main-image-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+    .main-image-wrap:hover img { transform: scale(1.04); }
+    .no-image { width: 100%; aspect-ratio: 1; background: var(--white); border-radius: 20px; border: 1px solid rgba(0,26,61,.07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); }
+    .no-image i { font-size: 3rem; opacity: .3; }
+
+    /* ── INFOS ── */
+    .cat-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,115,0,.08); border: 1px solid rgba(255,115,0,.2); color: var(--orange); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 5px 12px; border-radius: 20px; margin-bottom: 18px; }
+
+    .product-name { font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; color: var(--navy); letter-spacing: -.03em; line-height: 1.1; margin-bottom: 20px; }
+
+    .price-row { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid rgba(0,26,61,.07); flex-wrap: wrap; }
+    .price-main { font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; color: var(--orange); line-height: 1; }
+    .price-currency { font-size: 1rem; font-weight: 500; color: var(--muted); }
+
+    /* ── STOCK BADGES ── */
+    .stock-widget { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+    .stock-badge { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; font-weight: 600; padding: 6px 14px; border-radius: 100px; white-space: nowrap; }
+    .stock-badge .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    .stock-ok    { background: rgba(52,211,153,.1);  border: 1px solid rgba(52,211,153,.3);  color: #059669; }
+    .stock-ok .dot    { background: #34d399; animation: pulse-g 2s infinite; }
+    .stock-low   { background: rgba(251,191,36,.1);  border: 1px solid rgba(251,191,36,.3);  color: #b45309; }
+    .stock-low .dot   { background: #fbbf24; animation: pulse-g 2s infinite; }
+    .stock-empty { background: rgba(239,68,68,.08);  border: 1px solid rgba(239,68,68,.25);  color: #dc2626; }
+    .stock-empty .dot { background: #ef4444; }
+
+    @keyframes pulse-g { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+
+    /* Barre de stock visuelle */
+    .stock-bar-wrap { width: 140px; }
+    .stock-bar-label { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); margin-bottom: 5px; }
+    .stock-bar-track { height: 5px; background: rgba(0,26,61,.1); border-radius: 3px; overflow: hidden; }
+    .stock-bar-fill { height: 100%; border-radius: 3px; transition: width .6s ease; }
+    .fill-ok  { background: #34d399; }
+    .fill-low { background: #fbbf24; }
+
+    /* ── DESCRIPTION ── */
+    .desc-block { margin: 22px 0 26px; }
+    .desc-label { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .desc-text { font-size: .95rem; color: #4a5568; line-height: 1.8; font-weight: 300; }
+
+    /* ── ALERTE RUPTURE ── */
+    .rupture-alert {
+        display: flex; align-items: center; gap: 12px;
+        background: rgba(239,68,68,.06); border: 1px solid rgba(239,68,68,.2);
+        border-radius: 10px; padding: 14px 18px;
+        margin-bottom: 20px;
+        font-size: .88rem; color: #dc2626;
+    }
+    .rupture-alert i { flex-shrink: 0; }
+
+    /* ── ACTIONS ── */
+    .actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+
+    .btn-buy { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--orange); color: var(--white); font-family: var(--font-display); font-weight: 700; font-size: 1rem; padding: 16px 28px; border-radius: 10px; transition: background .2s, transform .2s, box-shadow .2s; }
+    .btn-buy:hover { background: var(--orange-lt); color: var(--white); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,115,0,.3); }
+    .btn-buy.disabled { background: #ccc; cursor: not-allowed; pointer-events: none; }
+
+    .btn-cart-add { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--white); color: var(--navy); font-family: var(--font-display); font-weight: 600; font-size: 1rem; padding: 16px 28px; border-radius: 10px; border: 1.5px solid rgba(0,26,61,.12); transition: border-color .2s, background .2s, transform .2s; }
+    .btn-cart-add:hover { border-color: var(--navy); background: var(--off-white); color: var(--navy); transform: translateY(-2px); }
+    .btn-cart-add.disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
+    /* ── GARANTIES ── */
+    .guarantees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-top: 24px; border-top: 1px solid rgba(0,26,61,.07); }
+    .guarantee-item { text-align: center; padding: 14px 10px; border-radius: 10px; background: var(--off-white); border: 1px solid rgba(0,26,61,.06); }
+    .guarantee-item i { font-size: 1.2rem; color: var(--orange); margin-bottom: 6px; display: block; }
+    .guarantee-item span { font-size: .75rem; color: #5a6478; line-height: 1.4; font-weight: 300; display: block; }
+
+    /* ── VENDEUR ── */
+    .seller-block { max-width: 1200px; margin: 0 auto 56px; padding: 0 5vw; }
+    .seller-card { background: var(--white); border-radius: 16px; padding: 28px 32px; border: 1px solid rgba(0,26,61,.07); display: flex; align-items: center; gap: 20px; }
+    .seller-icon { width: 52px; height: 52px; border-radius: 12px; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .seller-icon i { color: var(--orange); font-size: 1.3rem; }
+    .seller-label { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .seller-name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+    .seller-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.3); color: #059669; font-size: .78rem; font-weight: 600; padding: 6px 14px; border-radius: 20px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) { .product-section { grid-template-columns: 1fr; gap: 32px; } .image-col { position: static; } }
+    @media (max-width: 768px) { .guarantees { grid-template-columns: 1fr; } .seller-card { flex-direction: column; align-items: flex-start; } .seller-badge { margin-left: 0; } .stock-widget { align-items: flex-start; margin-left: 0; margin-top: 8px; } .price-row { flex-direction: column; align-items: flex-start; gap: 12px; } }
+</style>
+{% endblock %}
+
+{% block topbar_actions %}
+    <a href="{% url 'voir_panier' %}" class="cart-btn">
+        <i class="fas fa-shopping-cart"></i>
+        Panier
+        {% with nb=request.session.panier|length %}
+            {% if nb > 0 %}<span class="cart-count">{{ nb }}</span>{% endif %}
+        {% endwith %}
+    </a>
+{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="{% url 'home' %}">Accueil</a>
+    <i class="fas fa-chevron-right"></i>
+    <a href="{% url 'marketplace' %}">Marketplace</a>
+    <i class="fas fa-chevron-right"></i>
+    <a href="{% url 'produits_par_cat' produit.categorie %}">{{ produit.get_categorie_display }}</a>
+    <i class="fas fa-chevron-right"></i>
+    <span class="current">{{ produit.nom }}</span>
+</div>
+
+<!-- PRODUIT -->
+<div class="product-section">
+
+    <!-- IMAGE -->
+    <div class="image-col">
+        {% if produit.image %}
+            <div class="main-image-wrap">
+                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}">
+            </div>
+        {% else %}
+            <div class="no-image">
+                <i class="fas fa-image"></i>
+                <span>Aucune image disponible</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- INFOS -->
+    <div class="info-col">
+
+        <div class="cat-badge">
+            <i class="fas fa-tag"></i> {{ produit.get_categorie_display }}
+        </div>
+
+        <h1 class="product-name">{{ produit.nom }}</h1>
+
+        <!-- Prix + Stock -->
+        <div class="price-row">
+            <div class="price-main">{{ produit.prix|floatformat:0 }}</div>
+            <div class="price-currency">DA</div>
+
+            <div class="stock-widget">
+                {% if produit.stock == 0 %}
+                    <span class="stock-badge stock-empty">
+                        <span class="dot"></span> Rupture de stock
+                    </span>
+
+                {% elif produit.stock <= 5 %}
+                    <span class="stock-badge stock-low">
+                        <span class="dot"></span> Plus que {{ produit.stock }} unité{{ produit.stock|pluralize }} disponible{{ produit.stock|pluralize }}
+                    </span>
+                    <!-- Barre de stock urgence -->
+                    <div class="stock-bar-wrap">
+                        <div class="stock-bar-label">
+                            <span>Stock</span>
+                            <span>{{ produit.stock }}/{{ produit.stock }}</span>
+                        </div>
+                        <div class="stock-bar-track">
+                            <div class="stock-bar-fill fill-low" style="width:30%;"></div>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <span class="stock-badge stock-ok">
+                        <span class="dot"></span> {{ produit.stock }} unité{{ produit.stock|pluralize }} disponible{{ produit.stock|pluralize }}
+                    </span>
+                    <!-- Barre de stock normale -->
+                    <div class="stock-bar-wrap">
+                        <div class="stock-bar-label">
+                            <span>Disponibilité</span>
+                            <span>{{ produit.stock }} unités</span>
+                        </div>
+                        <div class="stock-bar-track">
+                            <div class="stock-bar-fill fill-ok" style="width:80%;"></div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="desc-block">
+            <div class="desc-label">Description du produit</div>
+            <p class="desc-text">{{ produit.description }}</p>
+        </div>
+
+        <!-- Alerte rupture -->
+        {% if produit.stock == 0 %}
+        <div class="rupture-alert">
+            <i class="fas fa-circle-exclamation"></i>
+            Ce produit est actuellement en rupture de stock. Revenez bientôt ou explorez d'autres produits de la même catégorie.
+        </div>
+        {% endif %}
+
+        <!-- Boutons d'action -->
+        <div class="actions">
+            {% if produit.stock > 0 %}
+                <a href="{% url 'finaliser_commande' produit.id %}" class="btn-buy">
+                    <i class="fas fa-bolt"></i> Acheter maintenant
+                </a>
+                <a href="{% url 'ajouter_au_panier' produit.id %}" class="btn-cart-add">
+                    <i class="fas fa-shopping-cart"></i> Ajouter au panier
+                </a>
+            {% else %}
+                <span class="btn-buy disabled">
+                    <i class="fas fa-ban"></i> Produit indisponible
+                </span>
+                <a href="{% url 'produits_par_cat' produit.categorie %}" class="btn-cart-add">
+                    <i class="fas fa-arrow-left"></i> Voir d'autres produits
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- Garanties -->
+        <div class="guarantees">
+            <div class="guarantee-item">
+                <i class="fas fa-shield-alt"></i>
+                <span>Vendeur vérifié</span>
+            </div>
+            <div class="guarantee-item">
+                <i class="fas fa-globe-africa"></i>
+                <span>Livraison Afrique</span>
+            </div>
+            <div class="guarantee-item">
+                <i class="fas fa-headset"></i>
+                <span>Support TITICEN</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- VENDEUR -->
+<div class="seller-block">
+    <div class="seller-card">
+        <div class="seller-icon"><i class="fas fa-store"></i></div>
+        <div>
+            <div class="seller-label">Vendu par</div>
+            <div class="seller-name">
+                {% if produit.entreprise %}
+                    {% if produit.entreprise.entreprise %}
+                        {{ produit.entreprise.entreprise.nom }}
+                    {% else %}
+                        {{ produit.entreprise.first_name|default:produit.entreprise.username }}
+                    {% endif %}
+                {% else %}
+                    Entreprise TITICEN
+                {% endif %}
+            </div>
+        </div>
+        <div class="seller-badge">
+            <i class="fas fa-circle-check"></i> Partenaire vérifié
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,340 @@
+{% extends 'pages/base_principale.html' %}
+{% load static %}
+
+{% block title %}TITICEN | Commander — {{ produit.nom }}{% endblock %}
+{% block nav_marketplace %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: var(--off-white); }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb {
+        padding: 14px 5vw; background: var(--white);
+        border-bottom: 1px solid rgba(0,26,61,.07);
+        display: flex; align-items: center; gap: 8px;
+        font-size: .82rem; color: var(--muted);
+    }
+    .breadcrumb a { color: var(--muted); transition: color .2s; }
+    .breadcrumb a:hover { color: var(--orange); }
+    .breadcrumb i { font-size: .65rem; }
+    .breadcrumb .current { color: var(--navy); font-weight: 500; }
+
+    /* ── LAYOUT ── */
+    .order-wrapper {
+        max-width: 900px;
+        margin: 48px auto;
+        padding: 0 5vw;
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 28px;
+        align-items: start;
+    }
+
+    /* ── FORMULAIRE ── */
+    .form-card {
+        background: var(--white);
+        border: 1px solid rgba(0,26,61,.08);
+        border-radius: 18px;
+        padding: 36px;
+    }
+
+    .form-card-eyebrow {
+        font-size: .72rem; font-weight: 700;
+        letter-spacing: .12em; text-transform: uppercase;
+        color: var(--orange); margin-bottom: 6px;
+    }
+
+    .form-card-title {
+        font-family: var(--font-display);
+        font-size: 1.5rem; font-weight: 800;
+        color: var(--navy); letter-spacing: -.02em;
+        margin-bottom: 28px; line-height: 1.2;
+    }
+
+    .field-group { margin-bottom: 20px; }
+
+    .field-label {
+        display: block; font-size: .78rem; font-weight: 500;
+        color: var(--muted); text-transform: uppercase;
+        letter-spacing: .08em; margin-bottom: 8px;
+    }
+    .field-label .req { color: var(--orange); }
+
+    .field-input {
+        width: 100%; padding: 13px 16px;
+        background: var(--off-white);
+        border: 1.5px solid rgba(0,26,61,.1);
+        border-radius: 10px; color: var(--navy);
+        font-family: var(--font-body); font-size: .9rem;
+        transition: border-color .18s, box-shadow .18s, background .18s;
+        outline: none;
+    }
+    .field-input::placeholder { color: var(--muted); opacity: .6; }
+    .field-input:focus {
+        border-color: var(--orange);
+        background: var(--white);
+        box-shadow: 0 0 0 3px rgba(255,115,0,.1);
+    }
+
+    .field-hint {
+        font-size: .72rem; color: var(--muted);
+        margin-top: 5px; display: block; line-height: 1.4;
+    }
+
+    /* ── SUBMIT ── */
+    .btn-confirm {
+        display: flex; align-items: center; justify-content: center;
+        gap: 10px; width: 100%;
+        padding: 16px; border-radius: 10px;
+        background: var(--orange); color: var(--white);
+        border: none; font-family: var(--font-display);
+        font-size: 1rem; font-weight: 700;
+        cursor: pointer; margin-top: 28px;
+        transition: background .2s, transform .2s, box-shadow .2s;
+    }
+    .btn-confirm:hover {
+        background: var(--orange-lt);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(255,115,0,.3);
+    }
+
+    .btn-cancel {
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; width: 100%;
+        padding: 13px; border-radius: 10px;
+        border: 1.5px solid rgba(0,26,61,.1);
+        background: transparent; color: var(--muted);
+        font-family: var(--font-body); font-size: .9rem;
+        cursor: pointer; text-decoration: none;
+        margin-top: 10px;
+        transition: border-color .18s, color .18s;
+    }
+    .btn-cancel:hover { border-color: var(--navy); color: var(--navy); }
+
+    /* ── RÉCAP PRODUIT ── */
+    .recap-card {
+        background: var(--white);
+        border: 1px solid rgba(0,26,61,.08);
+        border-radius: 18px;
+        overflow: hidden;
+        position: sticky;
+        top: 100px;
+    }
+
+    .recap-img {
+        width: 100%; aspect-ratio: 4/3;
+        object-fit: cover; display: block;
+        background: var(--off-white);
+    }
+
+    .recap-img-placeholder {
+        width: 100%; aspect-ratio: 4/3;
+        background: var(--off-white);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--muted); font-size: 2.5rem; opacity: .3;
+    }
+
+    .recap-body { padding: 24px; }
+
+    .recap-label {
+        font-size: .68rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .1em;
+        color: var(--muted); margin-bottom: 6px;
+    }
+
+    .recap-name {
+        font-family: var(--font-display);
+        font-size: 1.05rem; font-weight: 700;
+        color: var(--navy); margin-bottom: 16px;
+        line-height: 1.3;
+    }
+
+    .recap-divider { height: 1px; background: rgba(0,26,61,.07); margin: 16px 0; }
+
+    .recap-row {
+        display: flex; align-items: center;
+        justify-content: space-between;
+        font-size: .85rem; margin-bottom: 10px;
+    }
+    .recap-row .recap-key { color: var(--muted); }
+    .recap-row .recap-val { font-weight: 600; color: var(--navy); }
+
+    .recap-total-row {
+        display: flex; align-items: center;
+        justify-content: space-between;
+        padding-top: 14px;
+        border-top: 1px solid rgba(0,26,61,.07);
+        margin-top: 4px;
+    }
+    .recap-total-label {
+        font-size: .82rem; font-weight: 600; color: var(--navy);
+    }
+    .recap-total-price {
+        font-family: var(--font-display);
+        font-size: 1.4rem; font-weight: 800;
+        color: var(--orange); letter-spacing: -.02em;
+    }
+    .recap-total-price .curr {
+        font-size: .75rem; font-weight: 500;
+        color: var(--muted); margin-left: 3px;
+        font-family: var(--font-body);
+    }
+
+    /* ── STOCK BADGE ── */
+    .stock-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: .72rem; font-weight: 600;
+        padding: 4px 10px; border-radius: 100px; margin-bottom: 16px;
+    }
+    .stock-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .stock-ok   { background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.3); color: #059669; }
+    .stock-ok .dot { background: #34d399; }
+    .stock-low  { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.3); color: #b45309; }
+    .stock-low .dot { background: #fbbf24; }
+
+    /* ── SÉCURITÉ ── */
+    .security-row {
+        display: flex; align-items: center; gap: 8px;
+        font-size: .75rem; color: var(--muted);
+        margin-top: 16px; justify-content: center;
+    }
+    .security-row i { color: var(--orange); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 780px) {
+        .order-wrapper {
+            grid-template-columns: 1fr;
+        }
+        .recap-card { position: static; order: -1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="{% url 'home' %}">Accueil</a>
+    <i class="fas fa-chevron-right"></i>
+    <a href="{% url 'marketplace' %}">Marketplace</a>
+    <i class="fas fa-chevron-right"></i>
+    <a href="{% url 'detail_produit' produit.id %}">{{ produit.nom }}</a>
+    <i class="fas fa-chevron-right"></i>
+    <span class="current">Commander</span>
+</div>
+
+<!-- CONTENU -->
+<div class="order-wrapper">
+
+    <!-- Formulaire -->
+    <div class="form-card">
+        <div class="form-card-eyebrow"><i class="fas fa-bolt"></i> Commande rapide</div>
+        <div class="form-card-title">Vos coordonnées<br>de livraison</div>
+
+        <form method="POST" action="">
+            {% csrf_token %}
+
+            <div class="field-group">
+                <label class="field-label" for="nom_complet">
+                    Nom complet <span class="req">*</span>
+                </label>
+                <input
+                    type="text"
+                    name="nom_complet"
+                    id="nom_complet"
+                    class="field-input"
+                    placeholder="Ex : Amadou Diallo"
+                    required
+                    {% if user.is_authenticated %}
+                        value="{{ user.first_name }} {{ user.last_name }}"
+                    {% endif %}
+                >
+                <span class="field-hint">Nom tel qu'il apparaîtra sur la commande</span>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="telephone">
+                    Numéro de téléphone <span class="req">*</span>
+                </label>
+                <input
+                    type="tel"
+                    name="telephone"
+                    id="telephone"
+                    class="field-input"
+                    placeholder="Ex : +221 77 XXX XX XX"
+                    required
+                >
+                <span class="field-hint">L'entreprise vous contactera sur ce numéro pour organiser la livraison</span>
+            </div>
+
+            <button type="submit" class="btn-confirm">
+                <i class="fas fa-circle-check"></i> Confirmer la commande
+            </button>
+            <a href="{% url 'detail_produit' produit.id %}" class="btn-cancel">
+                <i class="fas fa-arrow-left"></i> Retour au produit
+            </a>
+        </form>
+
+        <div class="security-row">
+            <i class="fas fa-lock"></i>
+            Vos données ne sont jamais partagées avec des tiers
+        </div>
+    </div>
+
+    <!-- Récap produit -->
+    <div class="recap-card">
+        {% if produit.image %}
+            <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="recap-img">
+        {% else %}
+            <div class="recap-img-placeholder"><i class="fas fa-image"></i></div>
+        {% endif %}
+
+        <div class="recap-body">
+            <div class="recap-label">Votre commande</div>
+            <div class="recap-name">{{ produit.nom }}</div>
+
+            <!-- Stock -->
+            {% if produit.stock <= 5 and produit.stock > 0 %}
+                <span class="stock-pill stock-low">
+                    <span class="dot"></span> Plus que {{ produit.stock }} en stock
+                </span>
+            {% elif produit.stock > 5 %}
+                <span class="stock-pill stock-ok">
+                    <span class="dot"></span> {{ produit.stock }} disponibles
+                </span>
+            {% endif %}
+
+            <div class="recap-row">
+                <span class="recap-key">Catégorie</span>
+                <span class="recap-val">{{ produit.get_categorie_display }}</span>
+            </div>
+            <div class="recap-row">
+                <span class="recap-key">Quantité</span>
+                <span class="recap-val">1 unité</span>
+            </div>
+            <div class="recap-row">
+                <span class="recap-key">Vendeur</span>
+                <span class="recap-val">
+                    {% if produit.entreprise and produit.entreprise.entreprise %}
+                        {{ produit.entreprise.entreprise.nom }}
+                    {% else %}
+                        TITICEN
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="recap-divider"></div>
+
+            <div class="recap-total-row">
+                <span class="recap-total-label">Total</span>
+                <span class="recap-total-price">
+                    {{ produit.prix|floatformat:0 }}<span class="curr">DA</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

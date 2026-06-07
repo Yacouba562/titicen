@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>TITICEN | Espace Entreprise</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #001a3d; /* Ton bleu marine */
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 850px;
+            text-align: center;
+            padding: 50px;
+            background: rgba(255, 255, 255, 0.03); /* Effet verre moderne */
+            border-radius: 30px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            color: #ff7300; /* Ton orange */
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .tagline {
+            font-size: 1.6rem;
+            font-weight: 300;
+            margin-bottom: 45px;
+            line-height: 1.4;
+            color: #f0f0f0;
+        }
+
+        .btn-boutique {
+            display: inline-block;
+            background-color: #ff7300;
+            color: white;
+            padding: 20px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 60px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(255, 115, 0, 0.4);
+            margin-bottom: 50px;
+        }
+
+        .btn-boutique:hover {
+            background-color: #ff8522;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 115, 0, 0.5);
+        }
+
+        .features-list {
+            text-align: left;
+            display: inline-block;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+            line-height: 1.4;
+        }
+
+        /* Puce orange avec coche blanche */
+        .feature-item::before {
+            content: "✓";
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 32px;
+            height: 32px;
+            background-color: #ff7300;
+            border-radius: 50%;
+            margin-right: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .back-home {
+            margin-top: 50px;
+            display: block;
+            color: #99aab5;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .back-home:hover {
+            color: #ff7300;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Bienvenue sur TITICEN !</h1>
+        <p class="tagline">La solution pour donner de la visibilité à vos produits en Afrique subsaharienne</p>
+
+        <a href="#" class="btn-boutique">Créer votre boutique en ligne</a>
+
+        <div class="features-list">
+            <div class="feature-item">
+                Booster la visibilité de vos produits sur le marché Africain
+            </div>
+            <div class="feature-item">
+                Améliorer la compétitivité de vos produits sur le marché Africain
+            </div>
+            <div class="feature-item">
+                Accéder à un large répertoire des acteurs du marché Africain
+            </div>
+        </div>
+
+        <a href="home.html" class="back-home">← Retour au site principal</a>
+    </div>
+
+</body>
+</html>
